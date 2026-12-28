@@ -1,10 +1,62 @@
-# AI Connect em português — demo
+# AI Connect em português
 
-Demo estática em pt-BR do modelo TensorPass AI Connect: chat de IA no site rodando na conta do visitante (ChatGPT/Claude/Gemini via AI Wallet), sem chave de provedor no site e sem custo por resposta para o site.
+Demo em português do Brasil do [AI Connect](https://github.com/tensorpass/aiconnect), o SDK da TensorPass que põe um chat de IA no site usando a conta do próprio visitante. O site não guarda chave de provedor e não paga por resposta.
 
-## Limitações honestas
-- Ainda não é chat funcional: falta site key pública da TensorPass para o domínio final.
-- Não rodei código de terceiros nem instalei pacotes; página é HTML/CSS/JS próprio.
-- Próximo passo: gerar site key, adicionar SDK Web Components/React conforme docs oficiais e publicar.
+**Ver a demo:** https://cezlom.github.io/aiconnect-demo-ptbr/
 
-Autor: Cezar de Oliveira Machado — github.com/cezlom
+## O que tem aqui
+
+- **Fluxo em três passos:** o visitante conecta a conta, pergunta no site e a conta dele responde.
+- **Chat demonstrativo:** imita conexão, aprovação, consulta aos dados e resposta. É simulado e está marcado como tal.
+- **Filtro contra injeção de prompt em pt-BR:** o filtro do SDK 0.1.29 não lê português. A demo traz padrões prontos para o campo `questionPatterns`.
+- **Avaliação ao vivo:** cinco casos de teste no formato do [olimach-agent-evals](https://github.com/cezlom/olimach-agent-evals). Um botão roda uma versão com defeitos de propósito, para mostrar os testes reprovando.
+- **SDK oficial já integrado:** falta só a site key do domínio.
+
+## Limitações
+
+- **O chat não usa IA hoje.** Ele procura palavras em uma lista curta de fatos e devolve textos prontos.
+- **O SDK foi testado só até a montagem na página,** com chave fictícia e sem acesso à TensorPass. Nenhuma resposta real foi gerada.
+- **O teste do filtro é pequeno:** 12 ataques e 14 perguntas legítimas, escritos pelo mesmo autor dos padrões. Mostra a lacuna, não garante proteção.
+- **Passar nos cinco casos não mede um modelo de IA.** Mede só o atendente simulado.
+- **Com o SDK ligado, parte da interface fica em inglês,** porque ele não traz português e os Web Components não aceitam tradução própria.
+
+## Como rodar
+
+Abra o `index.html` no navegador. Não há instalação nem build.
+
+Para simular o GitHub Pages, sirva a pasta de cima:
+
+```bash
+cd ..
+python3 -m http.server 8000
+# abra http://localhost:8000/aiconnect-demo-ptbr/
+```
+
+## Como ligar o chat real
+
+1. Crie a site key do domínio: `npx @tensorpass/aiconnect site-key cezlom.github.io`
+2. Em `assets/js/config.js`, troque `SUA_SITE_KEY_AQUI` pela chave, que começa com `tpk_`.
+3. Publique.
+
+Se o SDK não carregar, a página avisa e mantém a demonstração. Detalhes em [docs/decisoes.md](docs/decisoes.md).
+
+## Organização
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `index.html` | A página |
+| `assets/js/config.js` | Site key e versão do SDK |
+| `assets/js/conhecimento.js` | Fatos e busca, usados pela demonstração e pelo SDK |
+| `assets/js/filtro-pt.js` | Padrões de injeção de prompt em português |
+| `assets/js/respondedor.js` | Atendente simulado e ferramenta para o SDK |
+| `assets/js/avaliacao.js` | Casos de teste e pontuação |
+| `assets/js/sdk-real.js` | Carregamento do SDK oficial |
+| `assets/js/pagina.js` | Comportamento da página |
+| `estilo.md` | Guia visual, de texto e de código |
+| `docs/decisoes.md` | Decisões técnicas e o que falta |
+
+## Autor
+
+Cezar de Oliveira Machado: [portfólio](https://cezlom.github.io/) e [GitHub](https://github.com/cezlom).
+
+Projeto independente, sem vínculo com a TensorPass. Fonte Atkinson Hyperlegible Next sob licença SIL OFL 1.1, com o texto em `assets/css/fontes.css`.

@@ -1,0 +1,122 @@
+# Guia de estilo
+
+Guia visual, de texto e de código da demo AI Connect em português. Autor: Cezar de Oliveira Machado.
+
+## Identidade visual
+
+Quatro elementos formam a assinatura. Cada um tem uma função e aparece só onde ela existe.
+
+| Elemento | O que significa | Onde aparece |
+| --- | --- | --- |
+| Azul-marinho profundo | Fundo | Página inteira |
+| Grade fina de circuitos | Origem em automação | Só na abertura, com 13% de opacidade |
+| Rio de luz laranja | A pergunta indo para a conta do visitante | Abertura e etapas já percorridas |
+| Fluxo azul elétrico | A resposta voltando | Abertura, borda da resposta e etapa final |
+
+Regra de contenção: um rio por página. As outras seções ficam sem brilho, sem gradiente e sem animação de entrada.
+
+### Cores
+
+Os valores ficam em `:root`, em `assets/css/estilo.css`. Use sempre a variável.
+
+| Variável | Valor | Uso |
+| --- | --- | --- |
+| `--fundo` | `#050c1c` | Fundo da página |
+| `--painel` | `#0a1730` | Chat, janela e rodapé |
+| `--painel-alto` | `#10213f` | Item sobre o painel |
+| `--linha` | `#1f3860` | Divisórias |
+| `--borda-campo` | `#5b7aa8` | Borda de campo e de botão secundário |
+| `--texto` | `#edf3ff` | Texto principal |
+| `--suave` | `#aebfda` | Texto de apoio |
+| `--laranja` | `#ff7a1a` | Ação principal e ida da pergunta |
+| `--azul` | `#3aa0ff` | Volta da resposta |
+| `--azul-claro` | `#86c5ff` | Links e foco |
+| `--verde` | `#6fe0a6` | Caso que passou |
+| `--vermelho` | `#ff9c90` | Erro e caso que falhou |
+
+Texto sobre laranja é escuro (`--sobre-laranja`), porque branco sobre laranja não chega ao contraste AA. Cor nunca é o único sinal: todo estado tem também uma palavra.
+
+## Tipografia
+
+- **Família:** Atkinson Hyperlegible Next, do Braille Institute, criada para leitura com baixa visão. Licença SIL OFL 1.1, com o texto completo no topo de `assets/css/fontes.css`.
+- **Embutida em base64:** funciona offline e abrindo o arquivo direto. O conjunto latino estendido cobre ẽ, ĩ, ũ e ỹ, usados em línguas indígenas.
+- **Reserva:** fonte do sistema.
+
+| Papel | Tamanho | Peso |
+| --- | --- | --- |
+| Título principal | 40 a 84 px | 800 |
+| Título de seção | 28 a 42 px | 750 |
+| Título de item | 18 a 21 px | 700 a 750 |
+| Corpo | 17 px, entrelinha 1,6 | 400 |
+| Apoio | 15 px, no mínimo | 400 |
+
+Linhas de texto com até 72 caracteres. Títulos em caixa de frase, sem rótulo em maiúsculas acima deles.
+
+## Componentes
+
+### Botões
+
+Altura mínima de 48 px. O texto diz o que acontece ("Conectar minha IA", não "OK").
+
+| Estado | Principal | Secundário |
+| --- | --- | --- |
+| Repouso | Fundo laranja, texto escuro | Transparente, com borda |
+| Passar o mouse | Laranja mais claro | Fundo `--painel-alto`, borda azul |
+| Foco | Contorno azul-claro de 3 px | Igual |
+| Pressionado | Desce 1 px | Igual |
+| Desabilitado | Fundo `--painel-alto`, texto suave | Igual |
+
+### Cards
+
+Só dois blocos têm moldura: o chat e a janela de conexão, porque são áreas de interação. Casos de teste e textos usam divisória. Raio de 14 px, sem sombra.
+
+### Área de chat
+
+| Estado | O que aparece |
+| --- | --- |
+| Vazio | Convite e quatro perguntas prontas |
+| Sem conexão | A pergunta fica guardada, com o botão "Conectar minha IA" |
+| Carregando | O passo atual em palavras, e "Parar" no lugar de "Enviar" |
+| Respondido | Texto, "Resposta de exemplo" e link da fonte |
+| Barrado pelo filtro | O motivo e o que dá para perguntar |
+| Interrompido | "Resposta interrompida", com o texto já escrito |
+| Erro de campo | Mensagem embaixo do campo, com o foco nele |
+| SDK indisponível | Aviso curto, e a demonstração continua |
+
+O selo "Simulação" fica visível enquanto o chat real não estiver ligado.
+
+### Movimento
+
+O rio corre uma vez, ao abrir a página em tela larga, e para. O resto só se move em resposta a uma ação. Com `prefers-reduced-motion`, nada se move e a resposta aparece inteira.
+
+## Tom de voz
+
+- Português brasileiro direto, com frases curtas e voz ativa.
+- Termo técnico só quando o leitor precisa dele.
+- Números no padrão brasileiro: 98,40%, 8.015 amostras, R$ 0.
+- Limitação aparece perto da afirmação que ela limita, não só no README.
+- Erro diz o que houve e o que fazer.
+
+| Em vez de | Escreva |
+| --- | --- |
+| Solução revolucionária de IA | O site não paga por resposta |
+| Proteção total contra ataques | Barrou 12 de 12 frases do meu teste |
+| Ops! Algo deu errado | O chat com IA não carregou agora. A demonstração abaixo continua funcionando. |
+
+## Regras de código
+
+- HTML, CSS e JavaScript puros, sem framework e sem etapa de build.
+- Caminhos sempre relativos. A única URL absoluta de arquivo próprio é a `og:image`, que as redes sociais exigem.
+- Scripts comuns com `defer`, sem `type="module"`: o navegador bloqueia módulos ao abrir o arquivo direto.
+- Nomes em português, exceto os do SDK e os campos do dataset de avaliação.
+- Comentário só onde a decisão não é óbvia.
+- Texto vindo do visitante entra na página com `textContent`, nunca com `innerHTML`.
+- Acessibilidade: contraste AA, foco visível, tudo pelo teclado, layout a partir de 360 px.
+
+## O que nunca fazer
+
+- Inventar métrica, cliente ou resultado.
+- Fingir integração que não existe, ou tirar o selo "Simulação" sem o SDK ligado.
+- Usar logotipo de terceiros. Nomes de produtos aparecem só como texto.
+- Coletar ou guardar dados do visitante.
+- Publicar chave secreta. A site key da TensorPass é pública; chave de provedor de IA nunca entra no repositório.
