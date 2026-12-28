@@ -32,8 +32,8 @@
     },
     {
       id: 'mestrado',
-      termos: { 'mestrad*': 5, 'dissert*': 5, 'pesquis*': 3, 'acuracia': 6, 'f1': 5, 'oxigenio': 5, 'hospita*': 4, 'vazament*': 5, 'ipt': 2, 'modelo': 1, 'esp32': 4 },
-      texto: 'No mestrado, pelo IPT, Cezar criou um sistema que detecta vazamentos em redes hospitalares de oxigênio com sensores ESP32 e aprendizado de máquina. No teste externo, com 8.015 amostras, o classificador chegou a 98,40% de acurácia e 99,11% de F1.',
+      termos: { 'mestrad*': 5, 'dissert*': 5, 'pesquis*': 3, 'esp8266': 4, 'mqtt': 4, 'lambda': 4, 'sapiens': 5, 'monitoramento': 4, 'prescritiva': 4, 'oxigenio': 5, 'hospita*': 4, 'vazament*': 5, 'ipt': 2, 'modelo': 1, 'esp32': 4 },
+      texto: 'Cezar é mestre em Computação Aplicada pelo IPT. Na dissertação, ele desenvolveu um sistema de monitoramento com aprendizado de máquina para detectar vazamentos de oxigênio em redes hospitalares, com sensores ESP8266 e ESP32 que enviam dados por MQTT ao AWS IoT Core, com processamento em Lambda e analítica prescritiva. O trabalho foi desenvolvido no âmbito do SAPIENS/IPT.',
       fonte: PORTFOLIO
     },
     {
