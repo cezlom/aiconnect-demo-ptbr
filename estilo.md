@@ -93,7 +93,7 @@ O rio corre uma vez, ao abrir a página em tela larga, e para. O resto só se mo
 
 - Português brasileiro direto, com frases curtas e voz ativa.
 - Termo técnico só quando o leitor precisa dele.
-- Números no padrão brasileiro: 98,40%, 8.015 amostras, R$ 0.
+- Números no padrão brasileiro: milhar com ponto e decimal com vírgula (1.234,56), R$ 0.
 - Limitação aparece perto da afirmação que ela limita, não só no README.
 - Erro diz o que houve e o que fazer.
 
