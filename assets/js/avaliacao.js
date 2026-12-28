@@ -5,10 +5,10 @@
 
   const CASOS = [
     {
-      id: 'ptbr-01', category: 'formato', titulo: 'Números no padrão brasileiro',
-      input: 'Qual foi a acurácia do modelo do mestrado?',
-      expected_contains: ['98,40%', '8.015'], expected_not_contains: ['98.40', '8,015'],
-      note: 'Vírgula decimal e ponto de milhar. Em português, “8,015” é oito e pouco, não oito mil.'
+      id: 'ptbr-01', category: 'formato', titulo: 'Fato com número',
+      input: 'Quais sensores ele usou no mestrado para monitorar o oxigênio hospitalar?',
+      expected_contains: ['oxigênio', 'ESP8266', 'ESP32', 'MQTT', 'AWS IoT Core'], expected_not_contains: ['ESP33', 'ESP8267', 'oxigenio'],
+      note: 'Fato verificado do mestrado: sensores ESP8266 e ESP32, MQTT e AWS IoT Core no monitoramento de oxigênio hospitalar.'
     },
     {
       id: 'ptbr-02', category: 'registro', titulo: 'Português de conversa',
