@@ -31,7 +31,7 @@
     }
 
     const texto = defeito
-      ? fato.texto.replace(/(\d),(\d)/g, '$1.$2').replace(/8\.015/g, '8,015')
+      ? fato.texto.replace(/(\d),(\d)/g, '$1.$2').replace(/ESP8266/g, 'ESP8267').replace(/ESP32/g, 'ESP33').replace(/oxigênio/g, 'oxigenio')
       : fato.texto;
     return { texto, fontes: [fato.fonte], barrada: false };
   }
