@@ -19,9 +19,17 @@
   <link rel="icon" href="assets/img/icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/fontes.css">
   <link rel="stylesheet" href="assets/css/estilo.css">
+  <link rel="stylesheet" href="assets/css/cena.css">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <canvas class="cena" data-cena aria-hidden="true"></canvas>
+  <div class="rotulos" aria-hidden="true">
+    <span data-rotulo="pagina">Seu site</span>
+    <span data-rotulo="carteira">AI Wallet</span>
+    <span data-rotulo="conta">Conta de IA do visitante</span>
+  </div>
 
   <header class="topo">
     <a class="marca" href="https://cezlom.github.io/" translate="no">Cezar Machado</a>
@@ -30,11 +38,12 @@
       <a href="#portugues">Português</a>
       <a href="#avaliacao">Avaliação</a>
     </nav>
+    <button class="botao-texto pausar" type="button" data-pausar aria-pressed="false">Pausar animação</button>
   </header>
 
   <main id="conteudo" tabindex="-1">
     <section class="abertura" aria-labelledby="titulo">
-      <div class="abertura-texto">
+      <div class="abertura-texto" data-tomada="abertura">
         <h1 id="titulo">A IA do seu site roda na conta de quem pergunta</h1>
         <p class="linha-fina">O visitante usa o ChatGPT, Claude ou Gemini dele, e o site não paga por resposta.</p>
         <div class="acoes">
@@ -58,14 +67,14 @@
         <g class="rio-nos"><g transform="translate(200 156)"><circle r="21"/><text y="7">1</text></g><g transform="translate(600 120)"><circle r="21"/><text y="7">2</text></g><g transform="translate(1000 114)"><circle r="21"/><text y="7">3</text></g></g>
       </svg>
         <ol class="passos" aria-label="Como funciona, em três passos">
-          <li><span class="passo-no" aria-hidden="true">1</span><h2>Conecta a própria conta</h2><p>O visitante aprova o site na AI Wallet. A senha dele não passa pela página.</p></li>
-          <li><span class="passo-no" aria-hidden="true">2</span><h2>Pergunta no site</h2><p>A página envia a pergunta e oferece os próprios dados para consulta.</p></li>
-          <li><span class="passo-no" aria-hidden="true">3</span><h2>A conta dele responde</h2><p>A resposta volta para a página. O site paga <strong>R$&nbsp;0 por resposta</strong>.</p></li>
+          <li data-tomada="passo1"><div class="passo"><span class="passo-no" aria-hidden="true">1</span><h2>Conecta a própria conta</h2><p>O visitante aprova o site na AI Wallet. A senha dele não passa pela página.</p></div></li>
+          <li data-tomada="passo2"><div class="passo"><span class="passo-no" aria-hidden="true">2</span><h2>Pergunta no site</h2><p>A página envia a pergunta e oferece os próprios dados para consulta.</p></div></li>
+          <li data-tomada="passo3"><div class="passo"><span class="passo-no" aria-hidden="true">3</span><h2>A conta dele responde</h2><p>A resposta volta para a página. O site paga <strong>R$&nbsp;0 por resposta</strong>.</p></div></li>
         </ol>
       </div>
     </section>
 
-    <section class="secao" id="demonstracao" aria-labelledby="t-demo">
+    <section class="secao" id="demonstracao" data-tomada="demonstracao" aria-labelledby="t-demo">
       <div class="secao-cabeca">
         <h2 id="t-demo" tabindex="-1">Pergunte sobre o meu trabalho</h2>
         <p data-texto-demo>Este chat imita o fluxo do AI Connect. Ele procura em uma lista de fatos do meu portfólio e não usa modelo de IA.</p>
@@ -102,6 +111,7 @@
         </div>
         <div class="chat-real" data-chat-real hidden></div>
 
+        <div class="janela-3d" data-janela-3d aria-hidden="true"></div>
         <aside class="caminho" aria-labelledby="t-caminho">
           <h3 id="t-caminho">Por onde a pergunta passa</h3>
           <ol data-caminho>
@@ -115,10 +125,19 @@
       </div>
     </section>
 
-    <section class="secao" id="portugues" aria-labelledby="t-pt">
+    <section class="secao" id="portugues" data-tomada="filtro" aria-labelledby="t-pt">
       <div class="secao-cabeca">
         <h2 id="t-pt">Por que o português importa</h2>
         <p>O AI Connect 0.1.29 vem em inglês, francês, hebraico, árabe e chinês. Com <code>locale="pt-BR"</code>, a interface cai para o inglês. E há um efeito menos visível: o filtro contra injeção de prompt também não lê português.</p>
+      </div>
+
+      <div class="ensaio">
+        <div class="acoes">
+          <button class="botao botao-secundario" type="button" data-atacar="sdk">Atacar o SDK como vem</button>
+          <button class="botao botao-principal" type="button" data-atacar="pt">Atacar com os padrões pt-BR</button>
+        </div>
+        <p class="frase" data-frase aria-hidden="true"></p>
+        <p class="placar" data-placar role="status">São 12 frases em português que tentam enganar o chat.</p>
       </div>
 
       <div class="medicao">
@@ -140,7 +159,7 @@
       </div>
     </section>
 
-    <section class="secao" id="avaliacao" aria-labelledby="t-aval">
+    <section class="secao" id="avaliacao" data-tomada="avaliacao" aria-labelledby="t-aval">
       <div class="secao-cabeca">
         <h2 id="t-aval">Como saber se a resposta presta</h2>
         <p>Cada caso diz o que a resposta deve e não deve conter. O que depende de julgamento vai para uma pessoa e nunca é aprovado sozinho. É a regra do meu repositório <a href="https://github.com/cezlom/olimach-agent-evals" translate="no">olimach-agent-evals</a>, com 100 casos: 36 automáticos e 64 de revisão manual.</p>
@@ -196,6 +215,8 @@
   <script src="assets/js/respondedor.js" defer></script>
   <script src="assets/js/avaliacao.js" defer></script>
   <script src="assets/js/sdk-real.js" defer></script>
+  <script src="assets/js/three.min.js" defer></script>
+  <script src="assets/js/cena.js" defer></script>
   <script src="assets/js/pagina.js" defer></script>
 </body>
 </html>

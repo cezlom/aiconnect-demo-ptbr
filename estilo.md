@@ -4,16 +4,17 @@ Guia visual, de texto e de código da demo AI Connect em português. Autor: Ceza
 
 ## Identidade visual
 
-Quatro elementos formam a assinatura. Cada um tem uma função e aparece só onde ela existe.
+Cinco elementos formam a assinatura. Cada um tem uma função e aparece só onde ela existe.
 
 | Elemento | O que significa | Onde aparece |
 | --- | --- | --- |
 | Azul-marinho profundo | Fundo | Página inteira |
-| Grade fina de circuitos | Origem em automação | Só na abertura, com 13% de opacidade |
+| Placa de circuito em 3D | Origem em automação | Fundo da página; sem WebGL, vira uma grade fina na abertura |
+| Objetos em 3D | Cada parte do AI Connect: página, filtro, carteira e conta de IA | Cena única, percorrida pela rolagem |
 | Rio de luz laranja | A pergunta indo para a conta do visitante | Abertura e etapas já percorridas |
 | Fluxo azul elétrico | A resposta voltando | Abertura, borda da resposta e etapa final |
 
-Regra de contenção: um rio por página. As outras seções ficam sem brilho, sem gradiente e sem animação de entrada.
+Regra de contenção: uma cena, um rio. Todo objeto representa algo do fluxo; nenhum está ali só de enfeite. Nas seções de leitura longa a cena escurece e o texto ganha painel próprio.
 
 ### Cores
 
@@ -52,6 +53,13 @@ Texto sobre laranja é escuro (`--sobre-laranja`), porque branco sobre laranja n
 
 Linhas de texto com até 72 caracteres. Títulos em caixa de frase, sem rótulo em maiúsculas acima deles.
 
+## Cena 3D
+
+- Texto nunca fica sobre objeto claro: o assunto é deslocado para o lado ou o texto recebe painel.
+- Laranja é só ida, azul é só volta, vermelho é só ataque.
+- Materiais foscos em azul-marinho. Só o fluxo e o núcleo da conta brilham.
+- O `canvas` é decorativo (`aria-hidden`). Tudo que ele mostra também está em texto.
+
 ## Componentes
 
 ### Botões
@@ -87,7 +95,15 @@ O selo "Simulação" fica visível enquanto o chat real não estiver ligado.
 
 ### Movimento
 
-O rio corre uma vez, ao abrir a página em tela larga, e para. O resto só se move em resposta a uma ação. Com `prefers-reduced-motion`, nada se move e a resposta aparece inteira.
+A cena é o único movimento contínuo, e o botão "Pausar animação" para tudo. O resto responde a uma ação:
+
+| Ação | O que a cena faz |
+| --- | --- |
+| Rolar | A câmera vai até o objeto da seção |
+| Perguntar no chat | A câmera segue a pergunta, e a frase aparece na página em 3D |
+| Atacar o filtro | Cada uma das 12 frases vira um projétil, barrado ou não |
+
+Com `prefers-reduced-motion`, há um quadro parado por seção e a resposta aparece inteira. Sem WebGL, a página usa o rio em SVG.
 
 ## Tom de voz
 
