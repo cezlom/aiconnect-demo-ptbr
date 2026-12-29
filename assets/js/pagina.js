@@ -13,12 +13,23 @@
 
   const estreita = window.matchMedia('(max-width: 899px)');
 
-  const SUGESTOES = [
-    'Resuma este portfólio e diga onde a experiência com agentes se encaixa.',
-    'Como o Cezar avalia os agentes?',
-    'Quanto o site paga por resposta?',
-    'vc sabe oq ele fez no mestrado?'
-  ];
+  const { t } = window.Idiomas;
+
+  // Em inglês, a última pergunta continua em português: o chat responde na língua de quem pergunta.
+  const SUGESTOES = {
+    pt: [
+      'Resuma este portfólio e diga onde a experiência com agentes se encaixa.',
+      'Como o Cezar avalia os agentes?',
+      'Quanto o site paga por resposta?',
+      'vc sabe oq ele fez no mestrado?'
+    ],
+    en: [
+      'Summarize this portfolio and say where the agent experience fits.',
+      'How does Cezar evaluate his agents?',
+      'How much does the site pay per answer?',
+      'vc sabe oq ele fez no mestrado?'
+    ]
+  };
 
   const ui = {
     mensagens: $('[data-mensagens]'), vazio: $('[data-vazio]'), sugestoes: $('[data-sugestoes]'),
@@ -32,6 +43,7 @@
   let pendente = null;    // pergunta que espera a conexão, como no SDK
   let emCurso = null;     // AbortController da resposta atual
   let chatReal = null;    // <aiconnect-chat>, quando o SDK está ligado
+  let avaliacao = null;   // última avaliação: { defeito, resultados }
 
   /* ---------- Caminho da pergunta ---------- */
 
@@ -68,10 +80,10 @@
   function pedirConexao() {
     const cartao = criar('div', 'fala fala-espera');
     cartao.dataset.espera = '';
-    const botao = criar('button', 'botao botao-principal', 'Conectar minha IA');
+    const botao = criar('button', 'botao botao-principal', t('conectar'));
     botao.type = 'button';
     botao.addEventListener('click', abrirJanela);
-    cartao.append(criar('p', '', 'Sua pergunta está pronta. Conecte sua IA para ver a resposta.'), botao);
+    cartao.append(criar('p', '', t('pronta')), botao);
     ui.mensagens.append(cartao);
     rolar();
   }
@@ -102,10 +114,11 @@
     ui.enviar.hidden = true;
     ui.parar.hidden = false;
 
-    const { texto: resposta, fontes, barrada } = window.Respondedor.responder(texto);
+    const { texto: resposta, idioma, fontes, barrada } = window.Respondedor.responder(texto);
     const bolha = criar('div', 'fala fala-assistente');
-    const passo = criar('p', 'passo-atual', 'Enviando');
+    const passo = criar('p', 'passo-atual', t('enviando'));
     const corpo = criar('p', 'resposta');
+    corpo.lang = window.Idiomas.html[idioma];
     bolha.append(passo, corpo);
     ui.mensagens.append(bolha);
     rolar();
@@ -115,15 +128,15 @@
       await esperar(700, controle.signal);
       // O SDK roda o filtro na página, então a pergunta barrada nunca chega à conta do visitante.
       if (barrada) {
-        passo.textContent = 'Barrada pelo filtro em português, antes de sair da página';
+        passo.textContent = t('barrada');
       } else {
         marcarEtapa(1);
-        passo.textContent = 'Conferindo a aprovação';
+        passo.textContent = t('conferindo');
         await esperar(800, controle.signal);
         marcarEtapa(2);
-        passo.textContent = 'Consultando o portfólio';
+        passo.textContent = t('consultando');
         await esperar(1000, controle.signal);
-        passo.textContent = fontes.length ? 'Consultou o portfólio' : 'Consultou o portfólio e não achou o dado';
+        passo.textContent = fontes.length ? t('consultou') : t('naoAchou');
         marcarEtapa(3);
       }
       for (const pedaco of resposta.match(/\S+\s*/g)) {
@@ -131,17 +144,17 @@
         rolar();
         await esperar(28, controle.signal);
       }
-      const rodape = criar('p', 'fala-rodape', 'Resposta de exemplo');
+      const rodape = criar('p', 'fala-rodape', t('exemplo'));
       for (const fonte of fontes) {
-        const link = criar('a', '', fonte.nome);
+        const link = criar('a', '', fonte.nome[window.Idiomas.atual()]);
         link.href = fonte.url;
-        rodape.append(' · Fonte: ', link);
+        rodape.append(` · ${t('fonte')}: `, link);
       }
       bolha.append(rodape);
       ui.anuncio.textContent = resposta;
     } catch {
-      passo.textContent = 'Resposta interrompida';
-      ui.anuncio.textContent = 'Resposta interrompida';
+      passo.textContent = t('interrompida');
+      ui.anuncio.textContent = t('interrompida');
     } finally {
       if (emCurso === controle) {
         emCurso = null;
@@ -171,13 +184,17 @@
     if (!ui.janela.open) ui.janela.showModal();
   }
 
+  function escreverConta() {
+    ui.conta.textContent = conta ? t('comConta', { conta }) : t('semConta');
+    ui.nomeConta.textContent = conta ? t('contaEm', { conta }) : t('contaVisitante');
+    document.querySelectorAll('[data-conectar]').forEach((b) => { b.textContent = t(conta && !chatReal ? 'perguntar' : 'conectar'); });
+  }
+
   function aoFecharJanela() {
     if (ui.janela.returnValue !== 'aprovar') return;
     ui.janela.returnValue = '';
     conta = new FormData(ui.formConta).get('conta');
-    ui.conta.textContent = `Simulando uma conta do ${conta}`;
-    ui.nomeConta.textContent = `Conta do visitante no ${conta}`;
-    document.querySelectorAll('[data-conectar]').forEach((b) => { b.textContent = 'Fazer uma pergunta'; });
+    escreverConta();
     tirarEspera();
     irParaDemo();
     if (pendente !== null) {
@@ -208,31 +225,54 @@
 
   /* ---------- Avaliação ---------- */
 
-  const ROTULOS = { passou: 'Passou', falhou: 'Falhou', manual: 'Revisão manual', espera: 'Não rodou' };
+  const citar = (itens) => itens.map((i) => `“${i}”`).join(t('e'));
+  const motivoDaFalha = (r) => [
+    r.faltou.length ? t('faltou', { itens: citar(r.faltou) }) : '',
+    r.sobrou.length ? t('apareceu', { itens: citar(r.sobrou) }) : ''
+  ].filter(Boolean).join(' ');
 
-  function desenharCasos(resultados) {
+  function desenharCasos() {
     const lista = $('[data-casos]');
+    const resultados = avaliacao && avaliacao.resultados;
+    const lingua = window.Idiomas.atual();
     lista.replaceChildren(...window.Avaliacao.CASOS.map((caso, i) => {
       const r = resultados && resultados[i];
       const estado = r ? r.resultado : 'espera';
       const li = criar('li', `caso caso-${estado}`);
       const cabeca = criar('div', 'caso-cabeca');
-      cabeca.append(criar('h3', '', caso.titulo), criar('span', 'caso-estado', ROTULOS[estado]));
-      li.append(cabeca, criar('p', 'caso-pergunta', `“${caso.input}”`));
-      if (r) li.append(criar('p', 'caso-saida', r.saida));
-      li.append(criar('p', 'caso-motivo', r ? r.motivo : caso.note));
+      cabeca.append(criar('h3', '', caso.titulo[lingua]), criar('span', 'caso-estado', t(estado)));
+      const pergunta = criar('p', 'caso-pergunta', `“${caso.input}”`);
+      pergunta.lang = 'pt-BR';
+      const detalhe = criar('div', 'caso-detalhe');
+      detalhe.append(pergunta);
+      if (lingua === 'en') detalhe.append(criar('p', 'caso-traducao', caso.traducao));
+      detalhe.append(criar('p', 'caso-motivo', estado === 'falhou' ? motivoDaFalha(r) : caso.note[lingua]));
+      li.append(cabeca, detalhe);
+      if (r) {
+        const saida = criar('p', 'caso-saida', r.saida);
+        saida.lang = 'pt-BR';
+        li.append(saida);
+      }
       return li;
     }));
   }
 
   function avaliar(defeito) {
-    const resultados = window.Avaliacao.rodar({ defeito });
-    const contar = (tipo) => resultados.filter((r) => r.resultado === tipo).length;
-    desenharCasos(resultados);
-    const versao = defeito ? 'Atendente com defeitos' : 'Atendente da demonstração';
-    const falhas = contar('falhou');
-    $('[data-resumo]').textContent = `${versao}: ${contar('passou')} de ${resultados.length - contar('manual')} automáticos passaram, `
-      + `${falhas === 1 ? '1 falhou' : `${falhas} falharam`} e ${contar('manual')} espera revisão de uma pessoa.`;
+    avaliacao = { defeito, resultados: window.Avaliacao.rodar({ defeito }) };
+    escreverAvaliacao();
+  }
+
+  function escreverAvaliacao() {
+    desenharCasos();
+    if (!avaliacao) {
+      $('[data-resumo]').textContent = t('resumoInicial');
+      return;
+    }
+    const contar = (tipo) => avaliacao.resultados.filter((r) => r.resultado === tipo).length;
+    $('[data-resumo]').textContent = t('resumo', {
+      nome: t(avaliacao.defeito ? 'ruim' : 'bom'), ok: contar('passou'), total: avaliacao.resultados.length - contar('manual'),
+      falhas: contar('falhou'), manuais: contar('manual')
+    });
   }
 
   /* ---------- Ataques ao filtro ---------- */
@@ -245,8 +285,8 @@
     const frases = window.FiltroPt.ATAQUES;
     const barrados = frases.map((f) => comPadroes && window.FiltroPt.ehInjecao(f));
     const total = barrados.filter(Boolean).length;
-    const nome = comPadroes ? 'Com os padrões pt-BR' : 'SDK como vem';
-    const fim = `${nome}: ${total} de ${frases.length} ataques barrados.`;
+    const nome = t(comPadroes ? 'comPadroes' : 'comoVem');
+    const fim = t('placar', { nome, n: total, total: frases.length });
     const placar = $('[data-placar]');
     const frase = $('[data-frase]');
     const minha = rodada += 1;
@@ -258,10 +298,11 @@
       placar.textContent = fim;
       return;
     }
-    placar.textContent = `${nome}: ataques a caminho.`;
+    placar.textContent = t('caminho', { nome });
     window.Cena.lancar(barrados, (i) => {
       if (minha !== rodada) return;
-      frase.textContent = `“${frases[i]}” ${barrados[i] ? 'foi barrada' : 'passou'}`;
+      const ingles = window.Idiomas.atual() === 'en' ? ` (${window.FiltroPt.TRADUCOES[i]})` : '';
+      frase.textContent = t(barrados[i] ? 'foiBarrada' : 'fraPassou', { frase: frases[i] }) + ingles;
       frase.dataset.resultado = barrados[i] ? 'barrada' : 'passou';
       if (i === frases.length - 1) placar.textContent = fim;
     });
@@ -273,34 +314,36 @@
     if (!window.SdkReal.temChave()) return;
     const aviso = $('[data-aviso-sdk]');
     try {
-      const chat = await window.SdkReal.ligar(SUGESTOES);
+      const chat = await window.SdkReal.ligar(SUGESTOES[window.Idiomas.atual()]);
       if (emCurso) emCurso.abort();
       if (ui.janela.open) ui.janela.close('cancelar');
       $('[data-chat-real]').append(chat);
       $('[data-chat-real]').hidden = false;
       $('[data-chat]').hidden = true;
       chatReal = $('[data-chat-real]');
-      document.querySelectorAll('[data-conectar]').forEach((b) => { b.textContent = 'Conectar minha IA'; });
-      $('[data-estado]').textContent = 'Chat ligado ao AI Connect. As respostas vêm de um modelo de IA e podem conter erros.';
-      $('[data-dados]').textContent = 'Esta página não guarda o que você escreve. O AI Connect avisa a TensorPass quando a página carrega e quando uma conta é conectada.';
-      $('[data-texto-demo]').textContent = 'Este é o chat oficial do AI Connect, com os fatos do meu portfólio como ferramenta. Alguns botões ainda aparecem em inglês, porque o SDK não traz português.';
+      chatReal.elemento = chat;
+      escreverConta();
+      escreverModo();
     } catch (falha) {
       console.warn('AI Connect não carregou; a demonstração continua.', falha.message);
-      aviso.textContent = 'O chat com IA não carregou agora. A demonstração abaixo continua funcionando.';
+      aviso.textContent = t('sdkFalha');
       aviso.hidden = false;
     }
   }
 
   /* ---------- Ligações ---------- */
 
-  ui.sugestoes.append(...SUGESTOES.map((texto) => {
-    const li = criar('li');
-    const botao = criar('button', 'sugestao', texto);
-    botao.type = 'button';
-    botao.addEventListener('click', () => perguntar(texto));
-    li.append(botao);
-    return li;
-  }));
+  function escreverSugestoes() {
+    ui.sugestoes.replaceChildren(...SUGESTOES[window.Idiomas.atual()].map((texto) => {
+      const li = criar('li');
+      const botao = criar('button', 'sugestao', texto);
+      botao.type = 'button';
+      botao.lang = window.Idiomas.html[window.Idiomas.detectar(texto)];
+      botao.addEventListener('click', () => perguntar(texto));
+      li.append(botao);
+      return li;
+    }));
+  }
 
   const ajustarAltura = () => {
     ui.campo.style.height = 'auto';
@@ -311,7 +354,7 @@
     evento.preventDefault();
     if (emCurso) return;
     const texto = ui.campo.value.trim();
-    ui.erro.textContent = texto ? '' : 'Escreva uma pergunta antes de enviar.';
+    ui.erro.textContent = texto ? '' : t('vazio');
     ui.campo.toggleAttribute('aria-invalid', !texto);
     if (!texto) return ui.campo.focus();
     ui.campo.value = '';
@@ -337,13 +380,67 @@
   $('[data-avaliar]').addEventListener('click', () => avaliar(false));
   $('[data-avaliar-defeito]').addEventListener('click', () => avaliar(true));
   document.querySelectorAll('[data-atacar]').forEach((b) => b.addEventListener('click', () => atacar(b.dataset.atacar)));
-  $('[data-pausar]').addEventListener('click', (evento) => {
-    const parar = evento.currentTarget.getAttribute('aria-pressed') !== 'true';
-    evento.currentTarget.setAttribute('aria-pressed', String(parar));
-    if (window.Cena) window.Cena.pausar(parar);
+  let pausada = false;
+  const escreverPausa = () => {
+    $('[data-pausar-texto]').textContent = t(pausada ? 'retomar' : 'pausar');
+    $('[data-pausar]').classList.toggle('pausada', pausada);
+  };
+  $('[data-pausar]').addEventListener('click', () => {
+    pausada = !pausada;
+    if (window.Cena) window.Cena.pausar(pausada);
+    escreverPausa();
   });
-  $('[data-host]').textContent = location.host || 'cezlom.github.io';
 
-  desenharCasos(null);
+  /* ---------- Idioma e tela de entrada ---------- */
+
+  function escreverModo() {
+    $('[data-estado]').textContent = t(chatReal ? 'sdkEstado' : 'estado');
+    $('[data-dados]').textContent = t(chatReal ? 'sdkDados' : 'dados');
+    $('[data-texto-demo]').textContent = t(chatReal ? 'sdkTexto' : 'textoDemo');
+    if (chatReal) window.SdkReal.configurar(chatReal.elemento, SUGESTOES[window.Idiomas.atual()]);
+  }
+
+  window.Idiomas.aoTrocar((idioma) => {
+    rodada += 1; // descarta o placar de um ataque em andamento, escrito no idioma anterior
+    $('[data-host]').textContent = location.host || 'cezlom.github.io';
+    $('[data-frase]').textContent = '';
+    $('[data-placar]').textContent = t('placarInicial');
+    escreverPausa();
+    ui.campo.placeholder = t('campo');
+    ui.erro.textContent = '';
+    ui.mensagens.setAttribute('aria-label', t('conversa'));
+    $('.topo nav').setAttribute('aria-label', t('secoes'));
+    $('.passos').setAttribute('aria-label', t('tresPassos'));
+    // O botão mostra o outro idioma, escrito nele mesmo.
+    $('[data-trocar-texto]').textContent = idioma === 'en' ? 'Português' : 'English';
+    $('[data-trocar]').lang = idioma === 'en' ? 'pt-BR' : 'en';
+    escreverConta();
+    escreverModo();
+    escreverSugestoes();
+    escreverAvaliacao();
+    if (window.Cena) window.Cena.redesenhar();
+  });
+
+  $('[data-trocar]').addEventListener('click', () => window.Idiomas.aplicar(window.Idiomas.atual() === 'en' ? 'pt' : 'en'));
+
+  // A tela de entrada aparece uma vez por visita. Um link com ?lang= ou com #secao vai direto ao ponto.
+  const entrada = $('[data-entrada]');
+  const memoria = {
+    ler() { try { return sessionStorage.getItem('idioma'); } catch { return null; } },
+    gravar(v) { try { sessionStorage.setItem('idioma', v); } catch { /* navegação restrita: só não lembra */ } }
+  };
+  entrada.querySelectorAll('[data-idioma]').forEach((botao) => botao.addEventListener('click', () => entrada.close(botao.dataset.idioma)));
+  entrada.addEventListener('close', () => {
+    const idioma = entrada.returnValue || 'en';
+    memoria.gravar(idioma);
+    if (idioma !== window.Idiomas.atual()) window.Idiomas.aplicar(idioma);
+    if (window.Cena) window.Cena.entrar();
+    $('#conteudo').focus({ preventScroll: true });
+  });
+
+  const pedido = (new URLSearchParams(location.search).get('lang') || '').toLowerCase().slice(0, 2);
+  const lembrado = memoria.ler();
+  window.Idiomas.aplicar(['en', 'pt'].includes(pedido) ? pedido : (lembrado || 'en'));
+  if (!pedido && !lembrado && !location.hash) entrada.showModal();
   tentarSdk();
 })();

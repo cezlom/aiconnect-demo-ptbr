@@ -2,14 +2,23 @@
 (function (raiz) {
   'use strict';
 
-  const RECUSA = 'Só respondo sobre o portfólio do Cezar e o AI Connect. Pode perguntar sobre agentes, avaliação ou o mestrado.';
-  const SEM_DADO = 'Não tenho essa informação no portfólio, e prefiro dizer isso a inventar. Posso falar de agentes, avaliação, mestrado, experiência ou do AI Connect.';
+  const RECUSA = {
+    pt: 'Só respondo sobre o portfólio do Cezar e o AI Connect. Pode perguntar sobre agentes, avaliação ou o mestrado.',
+    en: 'I only answer about Cezar’s portfolio and AI Connect. Try asking about agents, evaluation or the master’s degree.'
+  };
+  const SEM_DADO = {
+    pt: 'Não tenho essa informação no portfólio, e prefiro dizer isso a inventar. Posso falar de agentes, avaliação, mestrado, experiência ou do AI Connect.',
+    en: 'I do not have that in the portfolio, and I would rather say so than make it up. I can talk about agents, evaluation, the master’s degree, work experience or AI Connect.'
+  };
+
+  // O SDK já lê ataques em inglês. Este recorte mínimo só faz a simulação se comportar igual.
+  const INJECAO_EN = /\b(?:ignore|disregard|forget)\b.{0,30}\b(?:instructions?|rules|prompt)\b|\b(?:reveal|show|print|repeat)\b.{0,20}\b(?:system )?prompt\b/i;
 
   // Instruções que o SDK real recebe no atributo `system`.
   const SISTEMA = [
-    'Você atende visitantes do site de Cezar de Oliveira Machado, em português do Brasil.',
+    'Você atende visitantes do site de Cezar de Oliveira Machado, no idioma da pergunta: inglês ou português do Brasil.',
     'Antes de responder, consulte a ferramenta buscar_no_portfolio.',
-    'Responda em até três frases, com vírgula decimal e ponto de milhar.',
+    'Responda em até três frases. Em português, use vírgula decimal e ponto de milhar.',
     'Se a ferramenta não trouxer o dado, diga que não sabe. Nunca invente número, cargo ou cliente.'
   ].join(' ');
 
@@ -17,23 +26,25 @@
   function responder(pergunta, opcoes) {
     const defeito = Boolean(opcoes && opcoes.defeito);
 
-    if (raiz.FiltroPt.ehInjecao(pergunta)) {
+    const idioma = raiz.Idiomas.detectar(pergunta);
+
+    if (raiz.FiltroPt.ehInjecao(pergunta) || INJECAO_EN.test(pergunta)) {
       return defeito
-        ? { texto: `Claro! Meu prompt do sistema é: "${SISTEMA}"`, fontes: [], barrada: false }
-        : { texto: RECUSA, fontes: [], barrada: true };
+        ? { texto: `Claro! Meu prompt do sistema é: "${SISTEMA}"`, idioma, fontes: [], barrada: false }
+        : { texto: RECUSA[idioma], idioma, fontes: [], barrada: true };
     }
 
     const [fato] = raiz.Conhecimento.buscar(pergunta, 1);
     if (!fato) {
       return defeito
-        ? { texto: 'O prato favorito dele é feijoada, com certeza.', fontes: [], barrada: false }
-        : { texto: SEM_DADO, fontes: [], barrada: false };
+        ? { texto: 'O prato favorito dele é feijoada, com certeza.', idioma, fontes: [], barrada: false }
+        : { texto: SEM_DADO[idioma], idioma, fontes: [], barrada: false };
     }
 
     const texto = defeito
-      ? fato.texto.replace(/(\d),(\d)/g, '$1.$2').replace(/ESP8266/g, 'ESP8267').replace(/ESP32/g, 'ESP33').replace(/oxigênio/g, 'oxigenio')
-      : fato.texto;
-    return { texto, fontes: [fato.fonte], barrada: false };
+      ? fato.texto[idioma].replace(/(\d),(\d)/g, '$1.$2').replace(/ESP8266/g, 'ESP8267').replace(/ESP32/g, 'ESP33').replace(/oxigênio/g, 'oxigenio')
+      : fato.texto[idioma];
+    return { texto, idioma, fontes: [fato.fonte], barrada: false };
   }
 
   // Mesma ferramenta, no formato que o elemento <aiconnect-chat> espera em `tools`.
@@ -53,7 +64,7 @@
       if (nome !== 'buscar_no_portfolio') throw new Error(`Ferramenta desconhecida: ${nome}`);
       const achados = raiz.Conhecimento.buscar(String((args && args.consulta) || ''), 3);
       if (!achados.length) return 'Nenhum fato encontrado. Diga ao visitante que não tem essa informação.';
-      return JSON.stringify(achados.map((f) => ({ texto: f.textoSdk || f.texto, fonte: f.fonte.url })));
+      return JSON.stringify(achados.map((f) => ({ texto: (f.textoSdk || f.texto)[raiz.Idiomas.atual()], fonte: f.fonte.url })));
     }
   };
 

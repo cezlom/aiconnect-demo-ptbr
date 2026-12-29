@@ -6,25 +6,31 @@
   // Chaves da TensorPass começam com "tpk_". O texto de exemplo não passa aqui.
   const temChave = () => /^tpk_[\w-]+$/.test(window.CONFIG.SITE_KEY);
 
-  function criarChat(sugestoes) {
-    const chat = document.createElement('aiconnect-chat');
+  // Reaplicada quando o visitante troca o idioma da página.
+  function configurar(chat, sugestoes) {
+    const { t, atual } = window.Idiomas;
     const atributos = {
       'site-key': window.CONFIG.SITE_KEY,
       variant: 'inline',
-      heading: 'Assistente do portfólio',
-      intro: 'O que você quer saber sobre o meu trabalho?',
-      placeholder: 'Escreva sua pergunta',
+      heading: t('sdkTitulo'),
+      intro: t('sdkIntro'),
+      placeholder: t('campo'),
       system: window.Respondedor.SISTEMA,
       suggestions: JSON.stringify(sugestoes),
-      'tool-labels': JSON.stringify({ buscar_no_portfolio: 'Consultando o portfólio' }),
+      'tool-labels': JSON.stringify({ buscar_no_portfolio: t('consultando') }),
       guards: JSON.stringify({
         questionPatterns: window.FiltroPt.PADROES,
-        safeAnswer: window.Respondedor.RECUSA,
+        safeAnswer: window.Respondedor.RECUSA[atual()],
         allowedLinkHosts: ['cezlom.github.io', 'github.com', 'olimach.com.br']
       }),
       credit: ''
     };
     for (const [nome, valor] of Object.entries(atributos)) chat.setAttribute(nome, valor);
+  }
+
+  function criarChat(sugestoes) {
+    const chat = document.createElement('aiconnect-chat');
+    configurar(chat, sugestoes);
     chat.tools = window.Respondedor.ferramentas;
     return chat;
   }
@@ -49,5 +55,5 @@
     return criarChat(sugestoes);
   }
 
-  window.SdkReal = { temChave, ligar };
+  window.SdkReal = { temChave, ligar, configurar };
 })();

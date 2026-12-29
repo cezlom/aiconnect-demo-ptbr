@@ -52,7 +52,25 @@
   const sorte = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
 
   const metal = (cor, extra) => new T.MeshStandardMaterial(Object.assign({ color: cor, metalness: 0.55, roughness: 0.38 }, extra));
-  const chao = new T.Mesh(new T.PlaneGeometry(140, 90), new T.MeshStandardMaterial({ color: 0x07132a, metalness: 0.3, roughness: 0.75 }));
+  const materialPlaca = new T.MeshStandardMaterial({ color: 0x07132a, metalness: 0.3, roughness: 0.75 });
+  if (window.TEXTURA_PLACA) {
+    const foto = new Image();
+    foto.onload = () => {
+      const textura = new T.Texture(foto);
+      textura.colorSpace = T.SRGBColorSpace;
+      textura.wrapS = T.RepeatWrapping;
+      textura.wrapT = T.RepeatWrapping;
+      textura.repeat.set(14, 9);
+      textura.anisotropy = Math.min(8, motor.capabilities.getMaxAnisotropy());
+      textura.needsUpdate = true;
+      materialPlaca.map = textura;
+      materialPlaca.color.set(0x5d7cb0);
+      materialPlaca.needsUpdate = true;
+      if (semMovimento.matches && window.Cena) window.Cena.redesenhar();
+    };
+    foto.src = window.TEXTURA_PLACA;
+  }
+  const chao = new T.Mesh(new T.PlaneGeometry(140, 90), materialPlaca);
   chao.rotation.x = -Math.PI / 2;
   chao.position.y = -0.02;
   cena.add(chao);
@@ -139,7 +157,10 @@
   }
 
   // Desenha a "tela" da página, com a última pergunta feita no chat.
+  let ultimaPergunta = null;
   function desenharPagina(pergunta) {
+    if (pergunta) ultimaPergunta = pergunta;
+    const frase = ultimaPergunta || window.Idiomas.t('perguntaCena');
     const fonte = "'Atkinson Hyperlegible Next Variable', system-ui, sans-serif";
     tinta.fillStyle = '#0b1b3a';
     tinta.fillRect(0, 0, 1024, 768);
@@ -153,12 +174,12 @@
     });
     tinta.fillStyle = '#edf3ff';
     tinta.font = `700 62px ${fonte}`;
-    tinta.fillText('Seu site', 64, 196);
+    tinta.fillText(window.Idiomas.t('seuSite'), 64, 196);
     tinta.fillStyle = '#31568f';
     [[64, 236, 620], [64, 276, 500]].forEach(([x, y, l]) => { tinta.beginPath(); tinta.roundRect(x, y, l, 20, 10); tinta.fill(); });
 
     tinta.font = `500 46px ${fonte}`;
-    const texto = linhas(pergunta, 660, 3);
+    const texto = linhas(frase, 660, 3);
     const alto = texto.length * 58 + 44;
     tinta.fillStyle = '#c2560a';
     tinta.beginPath();
@@ -174,8 +195,8 @@
     tinta.stroke();
     imagem.needsUpdate = true;
   }
-  desenharPagina('Como você avalia os agentes?');
-  if (document.fonts) document.fonts.load("700 62px 'Atkinson Hyperlegible Next Variable'").then(() => desenharPagina('Como você avalia os agentes?')).catch(() => {});
+  desenharPagina();
+  if (document.fonts) document.fonts.load("700 62px 'Atkinson Hyperlegible Next Variable'").then(() => desenharPagina()).catch(() => {});
 
   const corpoPagina = new T.Mesh(new T.RoundedBoxGeometry(4.3, 3.3, 0.22, 4, 0.1), metal(0x2a5296));
   const vidro = new T.Mesh(new T.PlaneGeometry(4.08, 3.06), new T.MeshBasicMaterial({ map: imagem, toneMapped: false }));
@@ -598,6 +619,9 @@
     pergunta(texto) { desenharPagina(texto); if (semMovimento.matches) quadroParado(); },
     filtro(ligado) { matFiltro.uniforms.forca.value = ligado ? 1.25 : 0.12; if (semMovimento.matches) quadroParado(); },
     lancar,
+    // Troca de idioma, textura que chegou ou saída da tela de entrada.
+    redesenhar() { desenharPagina(); if (semMovimento.matches) quadroParado(); },
+    entrar() { if (!semMovimento.matches) atual.de.copy(alvo.de).multiplyScalar(1.6); },
     podeAnimar: () => !semMovimento.matches && !pausada && !document.hidden,
     pausar(sim) { pausada = sim; mouse.x = 0; mouse.y = 0; }
   };
