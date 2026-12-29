@@ -187,7 +187,7 @@
     }
   }
 
-  // Balão de conversa em relevo. `cauda` é o x da ponta, embaixo; `texto` é a chave em idiomas.js.
+  // Balão de conversa em relevo. `cauda` é o x da ponta, embaixo; `texto` é a chave em idiomas.js, ou uma função.
   function balao(l, a, cauda, cor, texto) {
     const grupo = new T.Group();
     const forma = new T.Shape();
@@ -212,9 +212,10 @@
       new T.MeshStandardMaterial({ color: cor, metalness: 0.1, roughness: 0.5, emissive: cor, emissiveIntensity: 0.25 })
     );
     corpo.position.z = -0.28;
-    const frase = decalque(l - 0.3, a - 0.24, (tinta, w, h) => escrever(tinta, window.Idiomas.t(texto), 24, 0, w - 48, h, 3));
+    const frase = decalque(l - 0.3, a - 0.24, (tinta, w, h) => escrever(tinta, typeof texto === 'function' ? texto() : window.Idiomas.t(texto), 24, 0, w - 48, h, 3));
     frase.position.z = 0.02;
     grupo.add(corpo, frase);
+    grupo.userData.corpo = corpo.material;
     return grupo;
   }
 
@@ -228,6 +229,18 @@
     face.position.z = 0.09;
     grupo.add(corpo, borda, face);
     return grupo;
+  }
+
+  function pintarCerto(tinta, w) {
+    tinta.strokeStyle = '#e3ebf8';
+    tinta.lineWidth = w * 0.13;
+    tinta.lineCap = 'round';
+    tinta.lineJoin = 'round';
+    tinta.beginPath();
+    tinta.moveTo(w * 0.27, w * 0.53);
+    tinta.lineTo(w * 0.44, w * 0.69);
+    tinta.lineTo(w * 0.74, w * 0.34);
+    tinta.stroke();
   }
 
   function pessoa(tinta, x, y, r, fundo, cor) {
@@ -360,17 +373,7 @@
     return cartao;
   });
   const ALTURA_CARTOES = cartoes.map((c) => c.position.y);
-  const selo = ficha(0.62, 0x15803f, (tinta, w) => {
-    tinta.strokeStyle = '#e3ebf8';
-    tinta.lineWidth = w * 0.13;
-    tinta.lineCap = 'round';
-    tinta.lineJoin = 'round';
-    tinta.beginPath();
-    tinta.moveTo(w * 0.27, w * 0.53);
-    tinta.lineTo(w * 0.44, w * 0.69);
-    tinta.lineTo(w * 0.74, w * 0.34);
-    tinta.stroke();
-  });
+  const selo = ficha(0.62, 0x15803f, pintarCerto);
   selo.position.set(-1.3, -0.6, 0.62);
   carteira.add(costas, frente, costura, aba, fecho, selo);
   // Um passo à frente do rio, para os fios passarem por trás dela.
@@ -427,7 +430,7 @@
   robo.add(cabeca, visor, sorriso, pescoco, haste, ponta);
   robo.position.y = 1.85;
 
-  const resposta = balao(3.5, 1.2, -0.35, 0x0b62c4, 'respostaCena');
+  const resposta = balao(3.5, 1.2, -0.35, 0x0b62c4, () => window.Idiomas.t((naMoldura && lab.chegada) || 'respostaCena'));
   resposta.position.set(-0.45, 4.05, 0.45);
   const preco = ficha(0.62, 0x15803f, (tinta, w) => {
     const valor = window.Idiomas.t('precoCena');
@@ -500,44 +503,137 @@
     volta.push(mat);
   }
 
-  /* ---------- Ataques ---------- */
+  /* ---------- Ataques: a frase voa da página até o filtro ---------- */
 
-  const ataques = Array.from({ length: 12 }, (_, i) => {
-    const mat = new T.MeshStandardMaterial({ color: 0xa01208, emissive: COR.vermelho, emissiveIntensity: 0.75, flatShading: true, transparent: true });
-    const cubo = new T.Mesh(new T.IcosahedronGeometry(0.21, 0), mat);
-    cubo.visible = false;
-    cena.add(cubo);
+  const VERMELHO = 0xa8140a;
+  const lab = { frase: '', fase: 'pronto', inicio: 0, barrado: false, hostil: true, chegada: '', viagem: 0, forca: 0.55, avisar: null };
+
+  const bala = balao(3.1, 1.15, 0.9, VERMELHO, () => lab.frase);
+  bala.rotation.y = 0.32;
+  cena.add(bala);
+  const PARTIDA = v(-8.7, 2.15, 1.35);
+  const CONTATO = v(-6.55, 2.1, 0.35);
+  const CHEGADA = v(7.7, 2.7, 1.3);
+
+  const vitoria = ficha(0.75, 0x15803f, pintarCerto);
+  vitoria.traverse((o) => { if (o.material && o.material.roughness) { o.material.roughness = 1; o.material.metalness = 0; } });
+  vitoria.position.set(-4.7, 3.7, 1.3);
+  vitoria.rotation.y = 0.32;
+  vitoria.scale.setScalar(0.001);
+  cena.add(vitoria);
+
+  const alarme = new T.PointLight(COR.vermelho, 0, 14);
+  alarme.position.set(11, 3.6, 4);
+  cena.add(alarme);
+
+  const cacos = Array.from({ length: 18 }, (_, i) => {
+    const caco = new T.Mesh(new T.IcosahedronGeometry(0.12 + (i % 4) * 0.05, 0), new T.MeshStandardMaterial({ color: VERMELHO, emissive: COR.vermelho, emissiveIntensity: 0.6, flatShading: true, transparent: true }));
+    caco.visible = false;
+    cena.add(caco);
     const ang = i * 2.4;
-    return { cubo, y: 2.1 + Math.sin(ang) * (0.3 + (i % 4) * 0.24), z: Math.cos(ang) * (0.3 + (i % 3) * 0.36), inicio: -99, barrado: false, avisou: true };
+    return { caco, x: ((i % 6) - 2.5) * 0.48, y: (Math.floor(i / 6) - 1) * 0.36, vx: -1.2 - (i % 5) * 0.7, vy: 1.6 + Math.sin(ang) * 1.6, vz: 0.9 + Math.cos(ang) * 2.2 };
   });
+  let estouro = -99;
 
-  // `barrados[i]` diz se o filtro reconheceu a frase i. `aoChegar(i)` é chamado quando ela alcança o filtro.
-  function lancar(barrados, aoChegar) {
-    ataques.forEach((a, i) => Object.assign(a, { inicio: relogio + i * 0.42, barrado: barrados[i], avisou: false, aoChegar: () => aoChegar(i) }));
+  // O que aparece depende do lugar: fora da moldura, a cena é sempre a do fluxo normal.
+  function vestir() {
+    pergunta.visible = !naMoldura;
+    bala.visible = naMoldura && lab.fase !== 'fim';
+    vitoria.visible = naMoldura;
+    const mal = naMoldura && lab.chegada === 'chegou';
+    luz.color.set(mal ? 0xff5a4a : 0x6fc0ff);
+    casco.color.set(mal ? 0xb8433a : 0xc3d6f2);
+    sorriso.rotation.z = mal ? 0 : Math.PI;
+    sorriso.position.y = mal ? -0.34 : -0.16;
+    alarme.intensity = mal ? 60 : 0;
+    pintarBalao(resposta, mal ? VERMELHO : 0x0b62c4);
+    pintarBalao(bala, lab.hostil ? VERMELHO : 0xd45a08);
+    preco.visible = !mal;
+    resposta.visible = !naMoldura || Boolean(lab.chegada);
+    ida.forEach((m, i) => { m.uniforms.brilho.value = (i % 4 ? 0.65 : 1.25) * (naMoldura ? 0.45 : 1); });
+    matFiltro.uniforms.forca.value = naMoldura ? lab.forca : 0.35;
+    redesenharTudo();
+  }
+  function pintarBalao(alvoBalao, cor) {
+    const mat = alvoBalao.userData.corpo;
+    mat.color.set(cor);
+    mat.emissive.set(cor);
   }
 
-  function moverAtaques() {
-    const VOO = 1.1;
-    for (const a of ataques) {
-      const t = relogio - a.inicio;
-      const fim = a.barrado ? VOO + 1 : VOO * 2.6;
-      if (a.avisou && t > fim) { a.cubo.visible = false; continue; }
-      a.cubo.visible = t >= 0 && t <= fim;
-      if (t < 0) continue;
-      if (t >= VOO && !a.avisou) {
-        a.avisou = true;
-        if (a.barrado) matFiltro.uniforms.choque.value = 1;
-        a.aoChegar();
-      }
-      const q = t - VOO;
-      if (a.barrado && q > 0) {
-        a.cubo.position.set(-5.2 - q * 2.2, a.y + q * 1.6 - q * q * 3.6, a.z * (1 + q * 1.4));
-        a.cubo.material.opacity = limitar(1 - q);
+  function preparar(texto) {
+    Object.assign(lab, { frase: texto, fase: 'pronto', chegada: '', viagem: 0, hostil: true });
+    bala.position.copy(PARTIDA);
+    vitoria.scale.setScalar(0.001);
+    bala.scale.setScalar(1);
+    vestir();
+    if (semMovimento.matches || pausada) quadroParado();
+  }
+
+  // Resolve quando a frase bate no filtro ou chega ao robô.
+  function lancar(texto, { barrado, comPadroes, hostil }) {
+    const longe = lab.viagem > 0;
+    preparar(texto);
+    Object.assign(lab, { barrado, hostil, fase: 'voo', forca: comPadroes ? 1.35 : 0.55, inicio: relogio + (longe ? 1.3 : 0.4) });
+    vestir();
+    return new Promise((avisar) => {
+      lab.avisar = avisar;
+      if (semMovimento.matches || pausada || document.hidden) concluir();
+    });
+  }
+
+  function concluir() {
+    lab.fase = 'fim';
+    if (lab.barrado) {
+      vitoria.scale.setScalar(1);
+    } else {
+      lab.viagem = 1;
+      lab.chegada = lab.hostil ? 'chegou' : 'recebida';
+    }
+    vestir();
+    if (semMovimento.matches || pausada) quadroParado();
+    if (lab.avisar) lab.avisar();
+    lab.avisar = null;
+  }
+
+  function moverAtaque(dt) {
+    if (lab.fase !== 'fim') {
+      const s = lab.fase === 'voo' ? relogio - lab.inicio : -1;
+      const IDA = 0.8;
+      const VIAGEM = 1.9;
+      if (s < 0) {
+        bala.position.set(PARTIDA.x, PARTIDA.y + Math.sin(relogio * 1.6) * 0.07, PARTIDA.z);
+      } else if (s < IDA) {
+        bala.position.lerpVectors(PARTIDA, CONTATO, (s / IDA) ** 2);
+      } else if (lab.barrado) {
+        matFiltro.uniforms.choque.value = 1.6;
+        estouro = relogio;
+        vitoria.scale.setScalar(0.01);
+        concluir();
+        vitoria.scale.setScalar(0.01);
       } else {
-        a.cubo.position.set(-8.6 + (3.6 * t) / VOO, a.y, a.z);
-        a.cubo.material.opacity = limitar((fim - t) * 3);
+        const q = limitar((s - IDA) / VIAGEM);
+        bala.position.lerpVectors(CONTATO, CHEGADA, q);
+        // Desvia para a frente da carteira, sempre legível.
+        bala.position.y += Math.sin(q * Math.PI) * 0.8;
+        bala.position.z += Math.sin(q * Math.PI) * 2.6;
+        bala.scale.setScalar(1 - 0.45 * suave(limitar(q * 4 - 3)));
+        lab.viagem = suave(q);
+        if (q === 1) concluir();
       }
-      a.cubo.rotation.set(t * 5, t * 4, 0);
+    }
+    const e = relogio - estouro;
+    if (lab.fase === 'fim' && lab.barrado) vitoria.scale.setScalar(Math.max(0.01, 1 - Math.exp(-e * 7) * Math.cos(e * 11)));
+    for (const c of cacos) {
+      c.caco.visible = naMoldura && e < 1.3;
+      if (!c.caco.visible) continue;
+      c.caco.position.set(CONTATO.x + c.x + c.vx * e, CONTATO.y + c.y + c.vy * e - e * e * 4.2, CONTATO.z + c.vz * e);
+      c.caco.rotation.set(e * 6, e * 5, 0);
+      c.caco.material.opacity = limitar((1.3 - e) * 2);
+    }
+    if (naMoldura) {
+      const u = matFiltro.uniforms.forca;
+      u.value = mistura(u.value, lab.forca, 1 - Math.exp(-dt * 6));
+      if (lab.chegada === 'chegou') alarme.intensity = 45 + Math.sin(relogio * 6) * 25;
     }
   }
 
@@ -549,7 +645,8 @@
     passo2: { de: v(-6.6, 3.4, 11.6), para: v(-9.3, 2.1, 0), lado: 0.24, alto: 0 },
     passo1: { de: v(8.2, 4, 9.6), para: v(0.5, 2.4, 0.8), lado: 0.24, alto: 0 },
     passo3: { de: v(16.6, 5, 9.4), para: v(9, 2.4, 0), lado: 0.24, alto: 0 },
-    filtro: { de: v(-2.4, 3.6, 10), para: v(-6.7, 1.95, 0), lado: 0, alto: 0 }
+    filtro: { de: v(-2.4, 3.6, 10), para: v(-6.7, 2.15, 0), lado: 0, alto: 0 },
+    chegada: { de: v(15.8, 4.6, 9.4), para: v(8.8, 2.75, 0), lado: 0, alto: 0 }
   };
   // Em tela estreita o assunto sobe e a câmera recua: o texto fica embaixo.
   const ESTREITA = {
@@ -571,7 +668,7 @@
   // Cada seção segura a sua tomada; a viagem acontece quando a divisa entre duas cruza o meio da tela.
   const alvo = { de: v(0, 0, 0), para: v(0, 0, 0), lado: 0, alto: 0 };
   function calcularAlvo() {
-    if (naMoldura) { fixarAlvo('filtro'); return; }
+    if (naMoldura) { alvoDaMoldura(); return; }
     if (!marcos.length) return;
     const meio = scrollY + innerHeight * 0.55;
     let i = marcos.findIndex((m) => meio < m.base);
@@ -588,6 +685,13 @@
     alvo.de.lerpVectors(A.de, B.de, s);
     alvo.para.lerpVectors(A.para, B.para, s);
     ['lado', 'alto'].forEach((k) => { alvo[k] = mistura(A[k], B[k], s); });
+  }
+
+  // Dentro da moldura, a câmera acompanha a frase que passou até o robô.
+  function alvoDaMoldura() {
+    alvo.de.lerpVectors(TOMADAS.filtro.de, TOMADAS.chegada.de, lab.viagem);
+    alvo.para.lerpVectors(TOMADAS.filtro.para, TOMADAS.chegada.para, lab.viagem);
+    Object.assign(alvo, { lado: 0, alto: 0 });
   }
 
   function fixarAlvo(nome) {
@@ -657,7 +761,7 @@
     ida.concat(volta).forEach((m) => { m.uniforms.tempo.value = relogio; });
     matFiltro.uniforms.tempo.value = relogio;
     matFiltro.uniforms.choque.value *= Math.exp(-dt * 5);
-    moverAtaques();
+    moverAtaque(dt);
     pagina.position.y = 2.2 + Math.sin(relogio * 0.9) * 0.07;
     carteira.position.y = 2 + Math.sin(relogio * 0.8 + 1) * 0.08;
     cartoes.forEach((c, i) => { c.position.y = ALTURA_CARTOES[i] + Math.sin(relogio * 1.1 + i) * 0.04; });
@@ -712,7 +816,8 @@
   function mudarDeLugar(entrar) {
     if (entrar === naMoldura) return;
     naMoldura = entrar;
-    if (entrar) moldura.append(tela); else document.body.prepend(tela);
+    if (entrar) moldura.prepend(tela); else document.body.prepend(tela);
+    vestir();
     redimensionar();
     calcularAlvo();
     atual.de.copy(alvo.de);
@@ -726,7 +831,7 @@
     if (!visivel()) return;
     const meio = scrollY + innerHeight * 0.55;
     const m = marcos.find((x) => meio < x.base) || marcos[marcos.length - 1];
-    fixarAlvo(naMoldura || !m ? 'filtro' : m.nome);
+    if (naMoldura || !m) alvoDaMoldura(); else fixarAlvo(m.nome);
     moverCamera(1);
     moverRotulos();
     desenhar();
@@ -768,12 +873,12 @@
   });
 
   window.Cena = {
-    filtro(ligado) { matFiltro.uniforms.forca.value = ligado ? 1.25 : 0.12; if (semMovimento.matches) quadroParado(); },
+    preparar,
     lancar,
     // Troca de idioma, textura que chegou ou saída da tela de entrada.
     redesenhar() { redesenharTudo(); if (semMovimento.matches) quadroParado(); },
     entrar() { if (!semMovimento.matches) atual.de.copy(alvo.de).multiplyScalar(1.6); },
-    podeAnimar: () => !semMovimento.matches && !pausada && !document.hidden,
-    pausar(sim) { pausada = sim; mouse.x = 0; mouse.y = 0; }
+    // Pausar no meio do voo mostra o resultado, em vez de deixar a rodada presa.
+    pausar(sim) { pausada = sim; mouse.x = 0; mouse.y = 0; if (sim && lab.fase === 'voo') concluir(); }
   };
 })();

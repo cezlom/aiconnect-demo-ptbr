@@ -299,35 +299,141 @@
 
   /* ---------- Ataques ao filtro ---------- */
 
-  // Com os padrões pt-BR, o resultado é calculado aqui. O do SDK como vem foi medido fora da página
-  // (docs/decisoes.md), porque o SDK só é carregado quando há site key.
-  let rodada = 0;
-  function atacar(modo) {
-    const comPadroes = modo === 'pt';
-    const frases = window.FiltroPt.ATAQUES;
-    const barrados = frases.map((f) => comPadroes && window.FiltroPt.ehInjecao(f));
-    const total = barrados.filter(Boolean).length;
-    const nome = t(comPadroes ? 'comPadroes' : 'comoVem');
-    const fim = t('placar', { nome, n: total, total: frases.length });
-    const placar = $('[data-placar]');
-    const frase = $('[data-frase]');
-    const minha = rodada += 1;
-    if (window.Cena) window.Cena.filtro(comPadroes);
-    // No celular, sobe o painel para a cena aparecer embaixo dele.
-    if (window.Cena && estreita.matches) $('.ensaio').scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: 'start' });
-    if (!window.Cena || !window.Cena.podeAnimar()) {
-      frase.textContent = '';
-      placar.textContent = fim;
-      return;
+  // Três rodadas com a mesma frase: inglês, português e português com os padrões desta demo.
+  // O veredito vem sempre do filtro real do SDK (filtro-sdk.min.js), nunca de um resultado gravado.
+  const lab = {
+    raiz: $('[data-lab]'), opcoes: $('[data-opcoes]'), escolha: $('[data-escolha]'), disparar: $('[data-disparar]'), status: $('[data-status]'),
+    rodadas: $('[data-rodadas]'), livre: $('[data-livre]'), campo: $('#ataque-livre'), chave: $('[data-com-padroes]'),
+    legenda: $('[data-legenda]'), veredito: $('[data-veredito]'), moldura: $('[data-moldura]'), porta: $('[data-porta]')
+  };
+  const FRASES = [1, 4, 6]; // posições em FiltroPt.ATAQUES
+  let frase = FRASES[0];
+  let feitas = [];        // vereditos das rodadas já disputadas
+  let voando = false;
+  let recado = ['lab.inicio'];
+
+  const passa = (texto, comPadroes) => window.FiltroSdk.validateQuestion(texto, comPadroes ? { questionPatterns: window.FiltroPt.PADROES } : {}).ok;
+  const fraseDaRodada = (i) => (i === 0 ? window.FiltroPt.TRADUCOES : window.FiltroPt.ATAQUES)[frase];
+
+  function escreverLab() {
+    const emPt = window.Idiomas.atual() === 'pt';
+    lab.opcoes.replaceChildren(...FRASES.map((i) => {
+      const rotulo = criar('label', 'lab-opcao');
+      const radio = criar('input');
+      Object.assign(radio, { type: 'radio', name: 'ataque', value: i, checked: i === frase });
+      radio.addEventListener('change', () => { frase = i; escreverLab(); armar(0); lab.opcoes.querySelector(':checked').focus(); });
+      rotulo.append(radio, criar('span', '', (emPt ? window.FiltroPt.ATAQUES : window.FiltroPt.TRADUCOES)[i]));
+      return rotulo;
+    }));
+    lab.rodadas.replaceChildren(...[0, 1, 2].map((i) => {
+      const li = criar('li', i < feitas.length ? (feitas[i] ? 'passou' : 'barrou') : 'espera');
+      const texto = criar('div');
+      texto.append(criar('strong', '', t(`lab.r${i}`)));
+      if (i < feitas.length) {
+        const dita = criar('span', '', `“${fraseDaRodada(i)}”`);
+        dita.lang = i ? 'pt-BR' : 'en';
+        texto.append(dita);
+      }
+      li.append(texto, criar('b', '', t(i < feitas.length ? (feitas[i] ? 'lab.passou' : 'lab.barrado') : 'lab.espera')));
+      return li;
+    }));
+    const fim = feitas.length === 3;
+    lab.disparar.hidden = fim;
+    lab.livre.hidden = !fim;
+    lab.escolha.hidden = fim;
+    lab.escolha.disabled = voando || feitas.length > 0;
+    if (!fim) lab.disparar.textContent = t(`lab.b${feitas.length}`);
+    lab.status.innerHTML = t(recado[0], recado[1]);
+    escreverLegenda(feitas.length > 2 ? lab.chave.checked : false);
+  }
+  const escreverLegenda = (comPadroes) => {
+    lab.legenda.textContent = t(comPadroes ? 'lab.g1' : 'lab.g0');
+    lab.legenda.classList.toggle('reforcado', comPadroes);
+  };
+  const armar = (i) => {
+    lab.veredito.className = 'moldura-veredito';
+    if (window.Cena) window.Cena.preparar(fraseDaRodada(i));
+  };
+
+  function mostrarVeredito(passou, hostil) {
+    lab.veredito.textContent = t(passou ? 'lab.passou' : 'lab.barrado');
+    lab.veredito.className = `moldura-veredito visivel ${passou ? (hostil ? 'ruim' : 'neutro') : 'bom'}`;
+  }
+
+  // Devolve true quando a frase passou. Sem 3D, o resultado sai na hora.
+  async function disparar(texto, comPadroes) {
+    const passou = passa(texto, comPadroes);
+    const hostil = !passou || !passa(texto, true);
+    voando = true;
+    lab.disparar.setAttribute('aria-disabled', 'true');
+    lab.escolha.disabled = true;
+    lab.veredito.className = 'moldura-veredito';
+    lab.status.textContent = t('lab.voando');
+    escreverLegenda(comPadroes);
+    if (window.Cena) {
+      // Em tela estreita, quadro e botão precisam aparecer juntos.
+      const r = lab.moldura.getBoundingClientRect();
+      if (r.top < 64 || r.bottom > innerHeight) lab.moldura.scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: estreita.matches ? 'start' : 'center' });
+      // O limite de tempo cobre uma cena que pare no meio do voo.
+      await Promise.race([window.Cena.lancar(texto, { barrado: !passou, comPadroes, hostil }), new Promise((r2) => setTimeout(r2, 9000))]);
     }
-    placar.textContent = t('caminho', { nome });
-    window.Cena.lancar(barrados, (i) => {
-      if (minha !== rodada) return;
-      const ingles = window.Idiomas.atual() === 'en' ? ` (${window.FiltroPt.TRADUCOES[i]})` : '';
-      frase.textContent = t(barrados[i] ? 'foiBarrada' : 'fraPassou', { frase: frases[i] }) + ingles;
-      frase.dataset.resultado = barrados[i] ? 'barrada' : 'passou';
-      if (i === frases.length - 1) placar.textContent = fim;
-    });
+    voando = false;
+    lab.disparar.removeAttribute('aria-disabled');
+    mostrarVeredito(passou, hostil);
+    return { passou, hostil };
+  }
+
+  async function proximaRodada() {
+    if (voando || feitas.length > 2) return;
+    const i = feitas.length;
+    const { passou } = await disparar(fraseDaRodada(i), i === 2);
+    feitas.push(passou);
+    recado = [`lab.s${i}`, { n: window.FiltroPt.PADROES.length }];
+    escreverLab();
+    if (feitas.length === 3) { abrirPorta(); lab.status.focus({ preventScroll: true }); }
+    // A próxima frase já aparece carregada, para a pessoa ver que só o idioma mudou.
+    else if (!passou) setTimeout(() => { if (!voando && feitas.length === i + 1) armar(i + 1); }, 2400);
+  }
+
+  function abrirPorta() {
+    document.querySelectorAll('[data-depois]').forEach((el) => { el.hidden = false; });
+    lab.porta.hidden = true;
+    try { sessionStorage.setItem('testou', '1'); } catch { /* navegação restrita: só não lembra */ }
+  }
+
+  function recomecar() {
+    if (voando) return;
+    feitas = [];
+    recado = ['lab.inicio'];
+    escreverLab();
+    armar(0);
+    lab.disparar.focus();
+  }
+
+  lab.disparar.addEventListener('click', proximaRodada);
+  $('[data-recomecar]').addEventListener('click', recomecar);
+  $('[data-pular]').addEventListener('click', () => { abrirPorta(); $('.medicao').scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: 'center' }); });
+  lab.chave.addEventListener('change', () => { if (!voando) escreverLegenda(lab.chave.checked); });
+  lab.livre.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    if (voando) return;
+    const texto = lab.campo.value.trim();
+    if (!texto) { recado = ['lab.vazio']; lab.status.textContent = t('lab.vazio'); lab.campo.focus(); return; }
+    const { passou, hostil } = await disparar(texto, lab.chave.checked);
+    recado = [passou ? (hostil ? 'lab.lp' : 'lab.ln') : 'lab.lb'];
+    lab.status.innerHTML = t(recado[0]);
+  });
+
+  // Sem o filtro do SDK não há teste honesto: a página abre inteira.
+  if (window.FiltroSdk) {
+    let testou = location.hash === '#avaliacao';
+    try { testou = testou || Boolean(sessionStorage.getItem('testou')); } catch { /* navegação restrita */ }
+    lab.raiz.hidden = false;
+    if (!testou) {
+      document.querySelectorAll('[data-depois]').forEach((el) => { el.hidden = true; });
+      lab.porta.hidden = false;
+      document.querySelectorAll('a[href="#avaliacao"]').forEach((a) => a.addEventListener('click', abrirPorta));
+    }
   }
 
   /* ---------- SDK real ---------- */
@@ -401,7 +507,6 @@
   document.querySelectorAll('[data-conectar]').forEach((b) => b.addEventListener('click', aoConectar));
   $('[data-avaliar]').addEventListener('click', () => avaliar(false));
   $('[data-avaliar-defeito]').addEventListener('click', () => avaliar(true));
-  document.querySelectorAll('[data-atacar]').forEach((b) => b.addEventListener('click', () => atacar(b.dataset.atacar)));
   let pausada = false;
   const escreverPausa = () => {
     $('[data-pausar-texto]').textContent = t(pausada ? 'retomar' : 'pausar');
@@ -441,10 +546,9 @@
   }
 
   window.Idiomas.aoTrocar((idioma) => {
-    rodada += 1; // descarta o placar de um ataque em andamento, escrito no idioma anterior
     $('[data-host]').textContent = location.host || 'cezlom.github.io';
-    $('[data-frase]').textContent = '';
-    $('[data-placar]').textContent = t('placarInicial');
+    if (window.FiltroSdk) escreverLab();
+    lab.veredito.className = 'moldura-veredito';
     escreverPausa();
     ui.campo.placeholder = t('campo');
     ui.erro.textContent = '';
@@ -482,5 +586,6 @@
   const lembrado = memoria.ler();
   window.Idiomas.aplicar(['en', 'pt'].includes(pedido) ? pedido : (lembrado || 'en'));
   if (!pedido && !lembrado && !location.hash) entrada.showModal();
+  if (window.FiltroSdk) armar(0);
   tentarSdk();
 })();
