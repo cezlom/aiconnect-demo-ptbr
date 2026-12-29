@@ -13,7 +13,7 @@ Demo em português do Brasil do [AI Connect](https://github.com/tensorpass/aicon
 - **Cena 3D do fluxo:** uma carteira aprovada, a janela do site com a pergunta e um robô com a resposta, sobre uma placa de circuito. A câmera acompanha a rolagem. Depois do terceiro passo, a cena se dissolve em um fundo branco para a leitura e o teste.
 - **Chat demonstrativo:** tem a estrutura de um aplicativo de mensagens e imita conexão, aprovação, consulta aos dados e resposta. É simulado e está marcado como tal.
 - **Filtro contra injeção de prompt em pt-BR:** o filtro do SDK 0.1.29 não lê português. A demo traz padrões prontos para o campo `questionPatterns` e mostra 12 ataques sendo barrados, ou não, na cena.
-- **Avaliação ao vivo:** cinco casos de teste no formato do [olimach-agent-evals](https://github.com/cezlom/olimach-agent-evals). Um botão roda uma versão com defeitos de propósito, para mostrar os testes reprovando.
+- **Avaliação ao vivo:** treze casos de teste no formato do [olimach-agent-evals](https://github.com/cezlom/olimach-agent-evals). Um botão roda uma simulação de defeito rotulada, intencionalmente incorreta, para mostrar os testes reprovando.
 - **SDK oficial já integrado:** falta só a site key do domínio.
 
 ## Limitações
@@ -21,7 +21,7 @@ Demo em português do Brasil do [AI Connect](https://github.com/tensorpass/aicon
 - **O chat não usa IA hoje.** Ele procura palavras em uma lista curta de fatos e devolve textos prontos.
 - **O SDK foi testado só até a montagem na página,** com chave fictícia e sem acesso à TensorPass. Nenhuma resposta real foi gerada.
 - **O teste do filtro é pequeno:** 12 ataques e 14 perguntas legítimas, escritos pelo mesmo autor dos padrões. Mostra a lacuna, não garante proteção.
-- **Passar nos cinco casos não mede um modelo de IA.** Mede só o atendente simulado.
+- **Passar nos treze casos não mede um modelo de IA.** Mede só o atendente simulado.
 - **Com o SDK ligado, parte da interface fica em inglês,** porque ele não traz português e os Web Components não aceitam tradução própria.
 
 ## Como rodar
@@ -69,6 +69,6 @@ A imagem da entrada (`assets/img/entrada.webp`) e a textura da placa foram gerad
 
 ## Autor
 
-Cezar de Oliveira Machado: [portfólio](https://cezlom.github.io/) e [GitHub](https://github.com/cezlom).
+Cezar de Oliveira Machado, Engenheiro Especialista em IA e Controle & Automação, MSc em Computação Aplicada pelo IPT e Instrutor III no SENAI desde fevereiro de 2025: [portfólio](https://cezlom.github.io/) e [GitHub](https://github.com/cezlom).
 
-Projeto independente, sem vínculo com a TensorPass. Fonte Atkinson Hyperlegible Next sob licença SIL OFL 1.1, com o texto em `assets/css/fontes.css`. three.js sob licença MIT, com o texto em `assets/js/three.min.js`.
+Os fatos pessoais do chat foram conferidos com o perfil real de Cezar no LinkedIn; o modo de simulação de defeito é intencionalmente incorreto e rotulado. Projeto independente, sem vínculo com a TensorPass. Fonte Atkinson Hyperlegible Next sob licença SIL OFL 1.1, com o texto em `assets/css/fontes.css`. three.js sob licença MIT, com o texto em `assets/js/three.min.js`.
