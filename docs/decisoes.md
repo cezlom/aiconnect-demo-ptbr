@@ -116,9 +116,18 @@ linha('Com padrões pt-BR', comPt);
 
 `avaliacao.js` usa os campos do `dataset.jsonl` do olimach-agent-evals e a regra do `score.py`: caso sem texto esperado vai para revisão manual e nunca é aprovado sozinho. O modo com defeitos existe porque teste que só passa não prova que sabe reprovar.
 
-### Resumo em inglês
+### Dois idiomas, com inglês primeiro
 
-A página é em português, mas quem avalia pode não ler o idioma. O link "In English", na abertura, resume a proposta em um parágrafo.
+Quem avalia o projeto pode não ler português, então a página começa em inglês. A tela de entrada oferece os dois idiomas com um clique cada. Ela aparece uma vez por visita, não aparece em links com `?lang=` ou `#secao`, e fechar com Esc entra em inglês.
+
+- O HTML já vem em inglês, então a página funciona e é indexada sem JavaScript.
+- O chat responde na língua da pergunta, e não na da página. Em inglês, uma das sugestões continua em português para mostrar isso.
+- As frases de ataque e os casos de teste ficam em português nos dois idiomas, porque é o português que está sendo testado. Quem lê em inglês vê a tradução ao lado.
+- A escolha fica em `sessionStorage`, só no navegador do visitante, e some ao fechar a aba.
+
+### Imagens geradas
+
+A imagem da entrada e a textura da placa vieram do Google Flow. A textura vai embutida em `textura-placa.js` porque o navegador não deixa o WebGL ler imagem solta quando a página é aberta direto do disco.
 
 ## O que falta para ligar o SDK real
 
@@ -134,7 +143,8 @@ Com a chave, quem não tem carteira nem conta conectada recebe 3 respostas grát
 - Chromium, Firefox e WebKit (motor do Safari) em 1440 e 390 px, e Chromium também em 360 px, sem erro no console e sem rolagem lateral no modo demonstração.
 - Cena 3D no Chromium e no WebKit, desenhada por software. No Firefox de teste não havia WebGL, e a versão em SVG entrou no lugar.
 - Abertura direta do arquivo e em subpasta, como no GitHub Pages.
-- Navegação por teclado e checagem automática com axe-core, sem violação na página e na janela.
+- Navegação por teclado e checagem automática com axe-core nos dois idiomas, sem violação na entrada, na página e na janela.
+- Lighthouse em modo sem 3D: 100 em desempenho, acessibilidade e SEO, no perfil de celular e no de computador. O 3D não entra nessa nota.
 - SDK 0.1.29 montado com chave fictícia e rede bloqueada, mais dois cenários de falha: arquivo fora do ar e arquivo alterado.
 
 Não foram testados: Safari em aparelho da Apple, leitor de tela com uma pessoa e resposta real do AI Connect.
