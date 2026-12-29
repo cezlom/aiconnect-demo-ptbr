@@ -26,6 +26,8 @@ O fluxo do AI Connect tem lugares e sentido, então virou um espaço que se perc
 
 `three.min.js` é um recorte do three.js 0.188.0, só com as classes usadas, reunidas uma vez com esbuild em um script comum. São cerca de 600 KB, ou 150 KB comprimidos. Ficou no repositório para não depender de CDN e para funcionar abrindo o arquivo direto, onde módulos são bloqueados. Quem altera a página não precisa de build; só trocar a versão do three.js exige gerar o recorte de novo.
 
+A conta de IA era uma esfera abstrata e não dizia o que acontecia no passo 3. Virou um robô com a resposta em um balão. A carteira ganhou o cartão da pessoa e um selo de aprovado, e a pergunta passou a saltar da janela do site.
+
 Depois do passo 3, a página fica branca e a cena para de ser desenhada. A mesma cena volta dentro de uma moldura na seção do filtro, com o próprio `canvas` mudando de lugar, para não abrir um segundo contexto WebGL.
 
 Proteções:
