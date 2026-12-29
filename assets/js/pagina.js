@@ -66,12 +66,29 @@
     });
   }
 
+  function hora() {
+    const agora = new Date();
+    const el = criar('time', '', agora.toLocaleTimeString(window.Idiomas.html[window.Idiomas.atual()], { hour: '2-digit', minute: '2-digit' }));
+    el.dateTime = agora.toISOString();
+    return el;
+  }
+
+  // Um traço: pergunta enviada. Dois traços azuis: a resposta chegou inteira.
+  function marcarRespondida(bolha) {
+    if (!bolha) return;
+    bolha.classList.add('respondida');
+    bolha.querySelector('.marca-envio').append(criar('span', 'so-leitor', t('entregue')));
+  }
+
   function adicionarPergunta(texto) {
     ui.vazio.hidden = true;
     ui.nova.hidden = false;
-    if (window.Cena) window.Cena.pergunta(texto);
     const bolha = criar('div', 'fala fala-visitante');
-    bolha.append(criar('p', '', texto));
+    const marca = criar('span', 'marca-envio');
+    marca.innerHTML = '<svg viewBox="0 0 22 14" aria-hidden="true" focusable="false"><path d="m1.500 7.500 4 4L14 2.500"/><path d="m9.500 10.500 1 1L19.500 2.500"/></svg>';
+    const pe = criar('p', 'fala-hora');
+    pe.append(hora(), marca);
+    bolha.append(criar('p', '', texto), pe);
     ui.mensagens.append(bolha);
     rolar();
   }
@@ -114,7 +131,8 @@
     ui.parar.hidden = false;
 
     const { texto: resposta, idioma, fontes, barrada } = window.Respondedor.responder(texto);
-    const bolha = criar('div', 'fala fala-assistente');
+    const minhaPergunta = [...ui.mensagens.querySelectorAll('.fala-visitante')].pop();
+    const bolha = criar('div', 'fala fala-assistente pensando');
     const passo = criar('p', 'passo-atual', t('enviando'));
     const corpo = criar('p', 'resposta');
     corpo.lang = window.Idiomas.html[idioma];
@@ -138,6 +156,7 @@
         passo.textContent = fontes.length ? t('consultou') : t('naoAchou');
         marcarEtapa(3);
       }
+      bolha.classList.remove('pensando');
       for (const pedaco of resposta.match(/\S+\s*/g)) {
         corpo.textContent += pedaco;
         rolar();
@@ -149,9 +168,13 @@
         link.href = fonte.url;
         rodape.append(` · ${t('fonte')}: `, link);
       }
-      bolha.append(rodape);
+      const pe = criar('p', 'fala-hora');
+      pe.append(hora());
+      bolha.append(rodape, pe);
+      marcarRespondida(minhaPergunta);
       ui.anuncio.textContent = resposta;
     } catch {
+      bolha.classList.remove('pensando');
       passo.textContent = t('interrompida');
       ui.anuncio.textContent = t('interrompida');
     } finally {

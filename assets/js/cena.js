@@ -1,5 +1,5 @@
 // Cena 3D do fluxo do AI Connect sobre uma placa de circuito.
-// Da esquerda para a direita: página do site, filtro de perguntas, carteira e conta de IA.
+// Da esquerda para a direita: página do site com a pergunta, filtro, carteira aprovada e robô com a resposta.
 // Laranja é a pergunta indo; azul é a resposta voltando.
 // Se o WebGL falhar, window.Cena fica nulo e a página usa o desenho em SVG.
 (function () {
@@ -45,8 +45,8 @@
   cena.add(sol);
   const luzLaranja = new T.PointLight(COR.laranja, 30, 14);
   luzLaranja.position.set(-4, 3, 1.5);
-  const luzAzul = new T.PointLight(COR.azul, 60, 16);
-  luzAzul.position.set(9, 4, 2);
+  const luzAzul = new T.PointLight(COR.azul, 26, 14);
+  luzAzul.position.set(12.4, 1.6, 3.4);
   cena.add(luzLaranja, luzAzul);
 
   /* ---------- Placa de circuito ---------- */
@@ -139,75 +139,155 @@
     cena.add(caixas, cilindros);
   })();
 
-  /* ---------- Página do site ---------- */
+  /* ---------- Peças dos símbolos ---------- */
 
-  const pagina = new T.Group();
-  const quadro = document.createElement('canvas');
-  quadro.width = 1024;
-  quadro.height = 768;
-  const tinta = quadro.getContext('2d');
-  const imagem = new T.CanvasTexture(quadro);
-  imagem.colorSpace = T.SRGBColorSpace;
-  imagem.anisotropy = 8;
+  const FONTE = "'Atkinson Hyperlegible Next Variable', system-ui, sans-serif";
+  const desenhos = [];
+  // Um plano com desenho próprio em canvas. `pintar` roda de novo quando o idioma muda ou a fonte chega.
+  function decalque(largo, alto, pintar) {
+    const quadro = document.createElement('canvas');
+    quadro.width = Math.round(largo * 256);
+    quadro.height = Math.round(alto * 256);
+    const tinta = quadro.getContext('2d');
+    const imagem = new T.CanvasTexture(quadro);
+    imagem.colorSpace = T.SRGBColorSpace;
+    imagem.anisotropy = 8;
+    desenhos.push(() => {
+      tinta.clearRect(0, 0, quadro.width, quadro.height);
+      pintar(tinta, quadro.width, quadro.height);
+      imagem.needsUpdate = true;
+    });
+    return new T.Mesh(new T.PlaneGeometry(largo, alto), new T.MeshBasicMaterial({ map: imagem, transparent: true }));
+  }
+  const redesenharTudo = () => desenhos.forEach((f) => f());
 
-  function linhas(texto, largura, maximo) {
-    const saida = [''];
-    for (const palavra of texto.split(/\s+/)) {
-      const tentativa = `${saida[saida.length - 1]} ${palavra}`.trim();
-      if (tinta.measureText(tentativa).width <= largura) saida[saida.length - 1] = tentativa;
-      else if (saida.length === maximo) { saida[saida.length - 1] += '…'; break; } else saida.push(palavra);
-    }
-    return saida;
+  function caixaRedonda(tinta, cor, x, y, l, a, r) {
+    tinta.fillStyle = cor;
+    tinta.beginPath();
+    tinta.roundRect(x, y, l, a, r);
+    tinta.fill();
   }
 
-  // Desenha a "tela" da página, com a última pergunta feita no chat.
-  let ultimaPergunta = null;
-  function desenharPagina(pergunta) {
-    if (pergunta) ultimaPergunta = pergunta;
-    const frase = ultimaPergunta || window.Idiomas.t('perguntaCena');
-    const fonte = "'Atkinson Hyperlegible Next Variable', system-ui, sans-serif";
+  // Escreve em até `maximo` linhas, no maior tamanho que couber.
+  function escrever(tinta, texto, x, y, l, a, maximo) {
+    tinta.fillStyle = '#e3ebf8';
+    tinta.textBaseline = 'middle';
+    for (let corpo = 110; corpo > 20; corpo -= 4) {
+      tinta.font = `700 ${corpo}px ${FONTE}`;
+      const linhas = [''];
+      for (const palavra of texto.split(' ')) {
+        const tentativa = `${linhas[linhas.length - 1]} ${palavra}`.trim();
+        if (tinta.measureText(tentativa).width <= l) linhas[linhas.length - 1] = tentativa;
+        else linhas.push(palavra);
+      }
+      const passo = corpo * 1.16;
+      if (linhas.length > maximo || linhas.length * passo > a || linhas.some((i) => tinta.measureText(i).width > l)) continue;
+      linhas.forEach((linha, i) => tinta.fillText(linha, x, y + (a - linhas.length * passo) / 2 + passo * (i + 0.5)));
+      return;
+    }
+  }
+
+  // Balão de conversa em relevo. `cauda` é o x da ponta, embaixo; `texto` é a chave em idiomas.js.
+  function balao(l, a, cauda, cor, texto) {
+    const grupo = new T.Group();
+    const forma = new T.Shape();
+    const x = l / 2;
+    const y = a / 2;
+    const r = 0.32;
+    const giro = cauda < 0 ? -1 : 1;
+    forma.moveTo(-x + r, y);
+    forma.lineTo(x - r, y);
+    forma.quadraticCurveTo(x, y, x, y - r);
+    forma.lineTo(x, -y + r);
+    forma.quadraticCurveTo(x, -y, x - r, -y);
+    forma.lineTo(cauda + 0.28, -y);
+    forma.lineTo(cauda + giro * 0.3, -y - 0.5);
+    forma.lineTo(cauda - 0.28, -y);
+    forma.lineTo(-x + r, -y);
+    forma.quadraticCurveTo(-x, -y, -x, -y + r);
+    forma.lineTo(-x, y - r);
+    forma.quadraticCurveTo(-x, y, -x + r, y);
+    const corpo = new T.Mesh(
+      new T.ExtrudeGeometry(forma, { depth: 0.22, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 10 }),
+      new T.MeshStandardMaterial({ color: cor, metalness: 0.1, roughness: 0.5, emissive: cor, emissiveIntensity: 0.25 })
+    );
+    corpo.position.z = -0.28;
+    const frase = decalque(l - 0.3, a - 0.24, (tinta, w, h) => escrever(tinta, window.Idiomas.t(texto), 24, 0, w - 48, h, 3));
+    frase.position.z = 0.02;
+    grupo.add(corpo, frase);
+    return grupo;
+  }
+
+  // Ficha redonda com face desenhada: serve de selo de aprovado e de etiqueta de preço.
+  function ficha(raio, cor, pintar) {
+    const grupo = new T.Group();
+    const corpo = new T.Mesh(new T.CylinderGeometry(raio, raio, 0.16, 48), new T.MeshStandardMaterial({ color: cor, metalness: 0.15, roughness: 0.45, emissive: cor, emissiveIntensity: 0.2 }));
+    corpo.rotation.x = Math.PI / 2;
+    const borda = new T.Mesh(new T.TorusGeometry(raio, 0.06, 12, 56), metal(COR.texto, { metalness: 0.2 }));
+    const face = decalque(raio * 1.8, raio * 1.8, pintar);
+    face.position.z = 0.09;
+    grupo.add(corpo, borda, face);
+    return grupo;
+  }
+
+  function pessoa(tinta, x, y, r, fundo, cor) {
+    tinta.save();
+    tinta.beginPath();
+    tinta.arc(x, y, r, 0, 7);
+    tinta.fillStyle = fundo;
+    tinta.fill();
+    tinta.clip();
+    tinta.fillStyle = cor;
+    tinta.beginPath();
+    tinta.arc(x, y - r * 0.22, r * 0.36, 0, 7);
+    tinta.fill();
+    tinta.beginPath();
+    tinta.ellipse(x, y + r * 0.86, r * 0.68, r * 0.6, 0, 0, 7);
+    tinta.fill();
+    tinta.restore();
+  }
+
+  /* ---------- Passo 2: a página do site, com a pergunta saltando dela ---------- */
+
+  const pagina = new T.Group();
+  const corpoPagina = new T.Mesh(new T.RoundedBoxGeometry(4.3, 3.3, 0.22, 4, 0.1), metal(0x2a5296));
+  const vidro = decalque(4.08, 3.06, (tinta, w, h) => {
     tinta.fillStyle = '#0b1b3a';
-    tinta.fillRect(0, 0, 1024, 768);
+    tinta.fillRect(0, 0, w, h);
     tinta.fillStyle = '#1b3767';
-    tinta.fillRect(0, 0, 1024, 92);
+    tinta.fillRect(0, 0, w, 94);
     ['#ff7a1a', '#3aa0ff', '#86c5ff'].forEach((cor, i) => {
       tinta.fillStyle = cor;
       tinta.beginPath();
-      tinta.arc(56 + i * 44, 46, 13, 0, 7);
+      tinta.arc(56 + i * 44, 47, 13, 0, 7);
       tinta.fill();
     });
+    caixaRedonda(tinta, '#0b1b3a', 200, 24, w - 250, 46, 23);
     tinta.fillStyle = '#edf3ff';
-    tinta.font = `700 62px ${fonte}`;
-    tinta.fillText(window.Idiomas.t('seuSite'), 64, 196);
-    tinta.fillStyle = '#31568f';
-    [[64, 236, 620], [64, 276, 500]].forEach(([x, y, l]) => { tinta.beginPath(); tinta.roundRect(x, y, l, 20, 10); tinta.fill(); });
-
-    tinta.font = `500 46px ${fonte}`;
-    const texto = linhas(frase, 660, 3);
-    const alto = texto.length * 58 + 44;
-    tinta.fillStyle = '#c2560a';
+    tinta.textBaseline = 'alphabetic';
+    tinta.font = `700 72px ${FONTE}`;
+    tinta.fillText(window.Idiomas.t('seuSite'), 64, 200);
+    [[250, 620], [292, 480]].forEach(([y, l]) => caixaRedonda(tinta, '#31568f', 64, y, l, 20, 10));
+    // Campo de mensagem com botão de enviar.
+    caixaRedonda(tinta, '#1b3767', 64, h - 122, w - 234, 84, 42);
+    tinta.fillStyle = '#ff7a1a';
     tinta.beginPath();
-    tinta.roundRect(210, 360, 750, alto, 28);
+    tinta.arc(w - 106, h - 80, 42, 0, 7);
     tinta.fill();
-    tinta.fillStyle = '#ffffff';
-    texto.forEach((l, i) => tinta.fillText(l, 250, 424 + i * 58));
-
-    tinta.strokeStyle = '#5b7aa8';
-    tinta.lineWidth = 4;
+    tinta.fillStyle = '#1a0a00';
     tinta.beginPath();
-    tinta.roundRect(64, 650, 896, 78, 20);
-    tinta.stroke();
-    imagem.needsUpdate = true;
-  }
-  desenharPagina();
-  if (document.fonts) document.fonts.load("700 62px 'Atkinson Hyperlegible Next Variable'").then(() => desenharPagina()).catch(() => {});
-
-  const corpoPagina = new T.Mesh(new T.RoundedBoxGeometry(4.3, 3.3, 0.22, 4, 0.1), metal(0x2a5296));
-  const vidro = new T.Mesh(new T.PlaneGeometry(4.08, 3.06), new T.MeshBasicMaterial({ map: imagem, toneMapped: false }));
+    tinta.moveTo(w - 122, h - 102);
+    tinta.lineTo(w - 82, h - 80);
+    tinta.lineTo(w - 122, h - 58);
+    tinta.closePath();
+    tinta.fill();
+  });
   vidro.position.z = 0.115;
-  pagina.add(corpoPagina, vidro);
+  const pergunta = balao(3.1, 1.05, 1.05, 0xd45a08, 'perguntaCena');
+  pergunta.position.set(0.75, -0.12, 0.75);
+  pagina.add(corpoPagina, vidro, pergunta);
   pagina.position.set(-9.6, 2.2, -0.2);
-  pagina.rotation.y = 0.12;
+  pagina.rotation.y = 0.22;
   cena.add(pagina);
 
   /* ---------- Filtro de perguntas ---------- */
@@ -240,38 +320,70 @@
   filtro.position.set(-5, 2.1, 0);
   cena.add(filtro);
 
-  /* ---------- Carteira ---------- */
+  /* ---------- Passo 1: a carteira, com o cartão da pessoa e o selo de aprovado ---------- */
 
   const carteira = new T.Group();
-  const couro = new T.Mesh(new T.RoundedBoxGeometry(2.5, 1.7, 0.62, 5, 0.2), metal(0x1d4380, { metalness: 0.35, roughness: 0.45 }));
-  const aba = new T.Mesh(new T.RoundedBoxGeometry(0.95, 0.62, 0.2, 4, 0.1), metal(0x2d61b0));
-  aba.position.set(0.82, 0, 0.3);
-  const fecho = new T.Mesh(new T.SphereGeometry(0.13, 24, 16), new T.MeshBasicMaterial({ color: COR.laranja }));
-  fecho.position.set(0.68, 0, 0.42);
-  const cartoes = [COR.claro, COR.laranja, COR.texto].map((cor, i) => {
-    const cartao = new T.Mesh(new T.RoundedBoxGeometry(1.9 - i * 0.12, 1.1, 0.06, 3, 0.03), metal(cor, { metalness: 0.2, roughness: 0.35 }));
-    cartao.position.set(-0.1 + i * 0.07, 0.72 + i * 0.2, 0.17 - i * 0.15);
+  const couro = metal(0x2457a6, { metalness: 0.15, roughness: 0.6 });
+  const costas = new T.Mesh(new T.RoundedBoxGeometry(3.1, 2.1, 0.24, 5, 0.12), metal(0x173a73, { metalness: 0.15, roughness: 0.6 }));
+  costas.position.z = -0.32;
+  const frente = new T.Mesh(new T.RoundedBoxGeometry(3.1, 1.75, 0.34, 5, 0.16), couro);
+  frente.position.set(0, -0.2, 0.2);
+  const costura = decalque(2.9, 1.55, (tinta, w, h) => {
+    tinta.strokeStyle = '#86c5ff';
+    tinta.lineWidth = 7;
+    tinta.setLineDash([24, 16]);
+    tinta.beginPath();
+    tinta.roundRect(16, 16, w - 32, h - 32, 40);
+    tinta.stroke();
+  });
+  costura.position.set(0, -0.2, 0.375);
+  const aba = new T.Mesh(new T.RoundedBoxGeometry(1.05, 0.66, 0.2, 4, 0.1), metal(0x3a78cf, { metalness: 0.15, roughness: 0.5 }));
+  aba.position.set(1.12, -0.15, 0.42);
+  const fecho = new T.Mesh(new T.SphereGeometry(0.13, 24, 16), new T.MeshStandardMaterial({ color: COR.laranja, emissive: COR.laranja, emissiveIntensity: 0.4 }));
+  fecho.position.set(0.9, -0.15, 0.53);
+  const cartoes = [[COR.laranja, 0.62, -0.2, 0.05], [0xdfeafc, 0.98, -0.08, -0.03]].map(([cor, y, z, giro], i) => {
+    const cartao = new T.Group();
+    cartao.add(new T.Mesh(new T.RoundedBoxGeometry(2.6, 1.7, 0.06, 3, 0.03), metal(cor, { metalness: 0.05, roughness: 0.6 })));
+    if (i) {
+      const identidade = decalque(2.5, 1.6, (tinta, w) => {
+        pessoa(tinta, 118, 106, 82, '#0b5cb5', '#edf3ff');
+        caixaRedonda(tinta, '#0a1730', 232, 62, w - 290, 32, 16);
+        caixaRedonda(tinta, '#6a7f9f', 232, 118, w - 380, 26, 13);
+      });
+      identidade.position.z = 0.035;
+      cartao.add(identidade);
+    }
+    // O cartão claro, com a pessoa, fica na frente; o laranja aparece atrás dele.
+    cartao.position.set(i ? 0 : 0.14, i ? y - 0.12 : y + 0.62, i ? z : z - 0.02);
+    cartao.rotation.z = giro;
     carteira.add(cartao);
     return cartao;
   });
-  carteira.add(couro, aba, fecho);
-  carteira.position.set(0, 2, 0);
-  carteira.rotation.y = -0.28;
-  const aneis = new T.Group();
-  [2.05, 2.3].forEach((raio, i) => {
-    const anel = new T.Mesh(new T.TorusGeometry(raio, i ? 0.018 : 0.045, 10, 90), new T.MeshBasicMaterial({ color: i ? COR.claro : COR.laranja }));
-    anel.rotation.y = Math.PI / 2;
-    aneis.add(anel);
+  const ALTURA_CARTOES = cartoes.map((c) => c.position.y);
+  const selo = ficha(0.62, 0x15803f, (tinta, w) => {
+    tinta.strokeStyle = '#e3ebf8';
+    tinta.lineWidth = w * 0.13;
+    tinta.lineCap = 'round';
+    tinta.lineJoin = 'round';
+    tinta.beginPath();
+    tinta.moveTo(w * 0.27, w * 0.53);
+    tinta.lineTo(w * 0.44, w * 0.69);
+    tinta.lineTo(w * 0.74, w * 0.34);
+    tinta.stroke();
   });
-  aneis.position.copy(carteira.position);
-  cena.add(carteira, aneis);
+  selo.position.set(-1.3, -0.6, 0.62);
+  carteira.add(costas, frente, costura, aba, fecho, selo);
+  // Um passo à frente do rio, para os fios passarem por trás dela.
+  carteira.position.set(0.65, 2, 1.1);
+  carteira.rotation.y = 0.58;
+  cena.add(carteira);
 
-  /* ---------- Conta de IA ---------- */
+  /* ---------- Passo 3: a IA do visitante, com a resposta e o custo para o site ---------- */
 
   const conta = new T.Group();
   const chip = new T.Mesh(new T.RoundedBoxGeometry(3.6, 0.42, 3.6, 3, 0.08), metal(0x14294d, { metalness: 0.75, roughness: 0.28 }));
   chip.position.y = 0.32;
-  const tampa = new T.Mesh(new T.RoundedBoxGeometry(2.5, 0.16, 2.5, 3, 0.05), metal(0x2b5aa5, { metalness: 0.9, roughness: 0.2 }));
+  const tampa = new T.Mesh(new T.RoundedBoxGeometry(2.7, 0.16, 2.7, 3, 0.05), metal(0x2b5aa5, { metalness: 0.6, roughness: 0.35 }));
   tampa.position.y = 0.6;
   const pinos = new T.InstancedMesh(new T.BoxGeometry(0.12, 0.07, 0.46), metal(0xbcd3f5, { metalness: 0.95, roughness: 0.2 }), 48);
   const molde = new T.Object3D();
@@ -283,13 +395,56 @@
     molde.updateMatrix();
     pinos.setMatrixAt(i, molde.matrix);
   }
-  const nucleo = new T.Mesh(new T.IcosahedronGeometry(0.66, 1), new T.MeshStandardMaterial({ color: 0x0d3f86, emissive: COR.azul, emissiveIntensity: 0.8, flatShading: true, metalness: 0.4, roughness: 0.25 }));
-  const casca = new T.Mesh(new T.IcosahedronGeometry(1.12, 1), new T.MeshBasicMaterial({ color: COR.claro, wireframe: true, transparent: true, opacity: 0.45 }));
-  const orbita = new T.Mesh(new T.TorusGeometry(1.5, 0.02, 8, 90), new T.MeshBasicMaterial({ color: COR.azul }));
-  [nucleo, casca, orbita].forEach((m) => { m.position.y = 2.2; });
-  conta.add(chip, tampa, pinos, nucleo, casca, orbita);
+
+  const robo = new T.Group();
+  const casco = metal(0xc3d6f2, { metalness: 0.1, roughness: 0.5 });
+  const cabeca = new T.Mesh(new T.RoundedBoxGeometry(2.1, 1.6, 1.4, 6, 0.42), casco);
+  const visor = new T.Mesh(new T.RoundedBoxGeometry(1.66, 1.02, 0.2, 6, 0.1), metal(0x07142c, { metalness: 0.3, roughness: 0.25 }));
+  visor.position.set(0, -0.02, 0.66);
+  const luz = new T.MeshBasicMaterial({ color: 0x6fc0ff });
+  const olhos = [-0.38, 0.38].map((x) => {
+    const olho = new T.Mesh(new T.SphereGeometry(0.17, 24, 16), luz);
+    olho.position.set(x, 0.1, 0.76);
+    olho.scale.set(1, 1.25, 0.35);
+    robo.add(olho);
+    return olho;
+  });
+  const sorriso = new T.Mesh(new T.TorusGeometry(0.2, 0.035, 10, 24, Math.PI), luz);
+  sorriso.position.set(0, -0.16, 0.78);
+  sorriso.rotation.z = Math.PI;
+  const pescoco = new T.Mesh(new T.CylinderGeometry(0.42, 0.62, 0.4, 28), metal(0x3a78cf));
+  pescoco.position.y = -0.92;
+  const haste = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.4, 12), casco);
+  haste.position.set(0.55, 0.95, 0);
+  const ponta = new T.Mesh(new T.SphereGeometry(0.13, 20, 14), luz);
+  ponta.position.set(0.55, 1.2, 0);
+  [-1.1, 1.1].forEach((x) => {
+    const orelha = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 0.2, 28), metal(0x3a78cf));
+    orelha.rotation.z = Math.PI / 2;
+    orelha.position.set(x, 0, 0);
+    robo.add(orelha);
+  });
+  robo.add(cabeca, visor, sorriso, pescoco, haste, ponta);
+  robo.position.y = 1.85;
+
+  const resposta = balao(3.5, 1.2, -0.35, 0x0b62c4, 'respostaCena');
+  resposta.position.set(-0.45, 4.05, 0.45);
+  const preco = ficha(0.62, 0x15803f, (tinta, w) => {
+    const valor = window.Idiomas.t('precoCena');
+    tinta.fillStyle = '#e3ebf8';
+    tinta.textAlign = 'center';
+    tinta.textBaseline = 'middle';
+    tinta.font = `800 ${w * (valor.length > 2 ? 0.36 : 0.5)}px ${FONTE}`;
+    tinta.fillText(valor, w / 2, w * 0.53);
+  });
+  preco.position.set(1.5, 1.35, 1.15);
+  conta.add(chip, tampa, pinos, robo, resposta, preco);
   conta.position.set(9, 0, 0);
+  conta.rotation.y = 0.72;
   cena.add(conta);
+
+  redesenharTudo();
+  if (document.fonts) document.fonts.load(`700 62px ${FONTE}`).then(() => { redesenharTudo(); if (semMovimento.matches && window.Cena) window.Cena.redesenhar(); }).catch(() => {});
 
   /* ---------- Rio de luz ---------- */
 
@@ -391,17 +546,17 @@
   // `lado` e `alto` deslocam o assunto na tela, para o texto ter o seu espaço.
   const TOMADAS = {
     abertura: { de: v(21, 9.5, 23), para: v(2.4, 1.2, 0), lado: 0.215, alto: 0.03 },
-    passo2: { de: v(-8.2, 3.4, 12.6), para: v(-8.6, 2, 0), lado: 0.24, alto: 0 },
-    passo1: { de: v(8.4, 4.3, 7.4), para: v(0, 2.1, 0), lado: 0.24, alto: 0 },
-    passo3: { de: v(17.4, 5.4, 8), para: v(9, 1.6, 0), lado: 0.24, alto: 0 },
-    filtro: { de: v(-0.8, 3.9, 10.4), para: v(-5.9, 2, 0), lado: 0, alto: 0 }
+    passo2: { de: v(-6.6, 3.4, 11.6), para: v(-9.3, 2.1, 0), lado: 0.24, alto: 0 },
+    passo1: { de: v(8.2, 4, 9.6), para: v(0.5, 2.4, 0.8), lado: 0.24, alto: 0 },
+    passo3: { de: v(16.6, 5, 9.4), para: v(9, 2.4, 0), lado: 0.24, alto: 0 },
+    filtro: { de: v(-2.4, 3.6, 10), para: v(-6.7, 1.95, 0), lado: 0, alto: 0 }
   };
   // Em tela estreita o assunto sobe e a câmera recua: o texto fica embaixo.
   const ESTREITA = {
     abertura: { de: v(35, 17, 15), para: v(1.6, 0.8, 0), lado: 0, alto: 0.31 },
     passo2: { de: v(-7.6, 4, 18.5), para: v(-9.2, 2, 0), lado: 0, alto: -0.2 },
-    passo1: { de: v(9.5, 5.4, 12), para: v(0, 2.2, 0), lado: 0, alto: -0.2 },
-    passo3: { de: v(17, 6.4, 13), para: v(9, 1.7, 0), lado: 0, alto: -0.2 }
+    passo1: { de: v(9.6, 5.2, 13.6), para: v(0.5, 2.35, 0.8), lado: 0, alto: -0.2 },
+    passo3: { de: v(19.8, 6.8, 13.2), para: v(9, 2.5, 0), lado: 0, alto: -0.2 }
   };
   const tomada = (nome) => Object.assign({}, TOMADAS[nome], !naMoldura && estreita() ? ESTREITA[nome] : null);
 
@@ -459,7 +614,7 @@
   /* ---------- Rótulos ---------- */
 
   const rotulos = [...document.querySelectorAll('[data-rotulo]')].map((el) => ({
-    el, ponto: { pagina: v(-9.6, 4.35, 0), carteira: v(0, 4.75, 0), conta: v(9, 4.2, 0) }[el.dataset.rotulo]
+    el, ponto: { pagina: v(-9.6, 4.35, 0), carteira: v(0.65, 4.95, 1.1), conta: v(9, 5.35, 0) }[el.dataset.rotulo]
   }));
   const projetado = v(0, 0, 0);
   function moverRotulos() {
@@ -485,7 +640,7 @@
     if (!compositor) {
       compositor = new T.EffectComposer(motor, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
       compositor.addPass(new T.RenderPass(cena, camera));
-      compositor.addPass(new T.UnrealBloomPass(new T.Vector2(256, 256), 0.55, 0.65, 0.72));
+      compositor.addPass(new T.UnrealBloomPass(new T.Vector2(256, 256), 0.34, 0.5, 0.82));
       compositor.addPass(new T.OutputPass());
     }
     compositor.setPixelRatio(densidade);
@@ -505,11 +660,14 @@
     moverAtaques();
     pagina.position.y = 2.2 + Math.sin(relogio * 0.9) * 0.07;
     carteira.position.y = 2 + Math.sin(relogio * 0.8 + 1) * 0.08;
-    cartoes.forEach((c, i) => { c.position.y = 0.72 + i * 0.2 + Math.sin(relogio * 1.1 + i) * 0.05; });
-    aneis.rotation.x = relogio * 0.2;
-    nucleo.rotation.y = relogio * 0.35;
-    casca.rotation.set(relogio * 0.12, -relogio * 0.2, 0);
-    orbita.rotation.set(1.2 + Math.sin(relogio * 0.4) * 0.25, relogio * 0.3, 0);
+    cartoes.forEach((c, i) => { c.position.y = ALTURA_CARTOES[i] + Math.sin(relogio * 1.1 + i) * 0.04; });
+    pergunta.position.z = 0.75 + Math.sin(relogio * 1.2) * 0.07;
+    robo.rotation.set(Math.sin(relogio * 0.9) * 0.03, Math.sin(relogio * 0.5) * 0.09, 0);
+    // Pisca a cada quatro segundos.
+    const piscar = relogio % 4 > 3.87 ? 0.15 : 1.25;
+    olhos.forEach((o) => { o.scale.y = piscar; });
+    resposta.position.y = 4.05 + Math.sin(relogio * 1.1) * 0.06;
+    preco.rotation.y = Math.sin(relogio * 0.7) * 0.25;
   }
 
   function desenhar() {
@@ -610,11 +768,10 @@
   });
 
   window.Cena = {
-    pergunta(texto) { desenharPagina(texto); if (semMovimento.matches) quadroParado(); },
     filtro(ligado) { matFiltro.uniforms.forca.value = ligado ? 1.25 : 0.12; if (semMovimento.matches) quadroParado(); },
     lancar,
     // Troca de idioma, textura que chegou ou saída da tela de entrada.
-    redesenhar() { desenharPagina(); if (semMovimento.matches) quadroParado(); },
+    redesenhar() { redesenharTudo(); if (semMovimento.matches) quadroParado(); },
     entrar() { if (!semMovimento.matches) atual.de.copy(alvo.de).multiplyScalar(1.6); },
     podeAnimar: () => !semMovimento.matches && !pausada && !document.hidden,
     pausar(sim) { pausada = sim; mouse.x = 0; mouse.y = 0; }
