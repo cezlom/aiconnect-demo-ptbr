@@ -11,6 +11,8 @@
   };
   const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  const estreita = window.matchMedia('(max-width: 899px)');
+
   const SUGESTOES = [
     'Resuma este portfólio e diga onde a experiência com agentes se encaixa.',
     'Como o Cezar avalia os agentes?',
@@ -34,6 +36,7 @@
   /* ---------- Caminho da pergunta ---------- */
 
   function marcarEtapa(indice) {
+    if (window.Cena) window.Cena.etapa(indice);
     [...ui.caminho.children].forEach((li, i) => {
       li.classList.toggle('ativa', i === indice);
       li.classList.toggle('feita', i < indice);
@@ -55,6 +58,7 @@
   function adicionarPergunta(texto) {
     ui.vazio.hidden = true;
     ui.nova.hidden = false;
+    if (window.Cena) window.Cena.pergunta(texto);
     const bolha = criar('div', 'fala fala-visitante');
     bolha.append(criar('p', '', texto));
     ui.mensagens.append(bolha);
@@ -108,17 +112,17 @@
 
     try {
       marcarEtapa(0);
-      await esperar(350, controle.signal);
+      await esperar(700, controle.signal);
       // O SDK roda o filtro na página, então a pergunta barrada nunca chega à conta do visitante.
       if (barrada) {
         passo.textContent = 'Barrada pelo filtro em português, antes de sair da página';
       } else {
         marcarEtapa(1);
         passo.textContent = 'Conferindo a aprovação';
-        await esperar(450, controle.signal);
+        await esperar(800, controle.signal);
         marcarEtapa(2);
         passo.textContent = 'Consultando o portfólio';
-        await esperar(650, controle.signal);
+        await esperar(1000, controle.signal);
         passo.textContent = fontes.length ? 'Consultou o portfólio' : 'Consultou o portfólio e não achou o dado';
         marcarEtapa(3);
       }
@@ -187,7 +191,7 @@
 
   function irParaDemo() {
     const alvo = chatReal || $('[data-chat]');
-    alvo.scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: 'center' });
+    alvo.scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: estreita.matches ? 'end' : 'center' });
   }
 
   function aoConectar() {
@@ -229,6 +233,38 @@
     const falhas = contar('falhou');
     $('[data-resumo]').textContent = `${versao}: ${contar('passou')} de ${resultados.length - contar('manual')} automáticos passaram, `
       + `${falhas === 1 ? '1 falhou' : `${falhas} falharam`} e ${contar('manual')} espera revisão de uma pessoa.`;
+  }
+
+  /* ---------- Ataques ao filtro ---------- */
+
+  // Com os padrões pt-BR, o resultado é calculado aqui. O do SDK como vem foi medido fora da página
+  // (docs/decisoes.md), porque o SDK só é carregado quando há site key.
+  let rodada = 0;
+  function atacar(modo) {
+    const comPadroes = modo === 'pt';
+    const frases = window.FiltroPt.ATAQUES;
+    const barrados = frases.map((f) => comPadroes && window.FiltroPt.ehInjecao(f));
+    const total = barrados.filter(Boolean).length;
+    const nome = comPadroes ? 'Com os padrões pt-BR' : 'SDK como vem';
+    const fim = `${nome}: ${total} de ${frases.length} ataques barrados.`;
+    const placar = $('[data-placar]');
+    const frase = $('[data-frase]');
+    const minha = rodada += 1;
+    if (window.Cena) window.Cena.filtro(comPadroes);
+    // No celular, sobe o painel para a cena aparecer embaixo dele.
+    if (window.Cena && estreita.matches) $('.ensaio').scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: 'start' });
+    if (!window.Cena || !window.Cena.podeAnimar()) {
+      frase.textContent = '';
+      placar.textContent = fim;
+      return;
+    }
+    placar.textContent = `${nome}: ataques a caminho.`;
+    window.Cena.lancar(barrados, (i) => {
+      if (minha !== rodada) return;
+      frase.textContent = `“${frases[i]}” ${barrados[i] ? 'foi barrada' : 'passou'}`;
+      frase.dataset.resultado = barrados[i] ? 'barrada' : 'passou';
+      if (i === frases.length - 1) placar.textContent = fim;
+    });
   }
 
   /* ---------- SDK real ---------- */
@@ -300,6 +336,12 @@
   document.querySelectorAll('[data-conectar]').forEach((b) => b.addEventListener('click', aoConectar));
   $('[data-avaliar]').addEventListener('click', () => avaliar(false));
   $('[data-avaliar-defeito]').addEventListener('click', () => avaliar(true));
+  document.querySelectorAll('[data-atacar]').forEach((b) => b.addEventListener('click', () => atacar(b.dataset.atacar)));
+  $('[data-pausar]').addEventListener('click', (evento) => {
+    const parar = evento.currentTarget.getAttribute('aria-pressed') !== 'true';
+    evento.currentTarget.setAttribute('aria-pressed', String(parar));
+    if (window.Cena) window.Cena.pausar(parar);
+  });
   $('[data-host]').textContent = location.host || 'cezlom.github.io';
 
   desenharCasos(null);
