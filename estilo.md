@@ -105,6 +105,14 @@ A cena é o único movimento contínuo, e o botão "Pausar animação" para tudo
 
 Com `prefers-reduced-motion`, há um quadro parado por seção e a resposta aparece inteira. Sem WebGL, a página usa o rio em SVG.
 
+## Idiomas
+
+- Inglês é o padrão; português do Brasil tem o mesmo conteúdo, não um resumo.
+- Todo texto novo entra nos dois idiomas em `assets/js/idiomas.js`. No HTML fica a versão em inglês.
+- O botão de troca mostra o outro idioma, escrito nele mesmo, com o símbolo do globo. Bandeira só na tela de entrada, sempre ao lado do nome do idioma.
+- Trecho em outra língua leva o atributo `lang`, para o leitor de tela pronunciar certo.
+- Em inglês: $0, 1,234.56. Em português: R$ 0, 1.234,56.
+
 ## Tom de voz
 
 - Português brasileiro direto, com frases curtas e voz ativa.
@@ -133,6 +141,6 @@ Com `prefers-reduced-motion`, há um quadro parado por seção e a resposta apar
 
 - Inventar métrica, cliente ou resultado.
 - Fingir integração que não existe, ou tirar o selo "Simulação" sem o SDK ligado.
-- Usar logotipo de terceiros. Nomes de produtos aparecem só como texto.
+- Usar logotipo de terceiros, ou imagem gerada que imite um produto ou uma pessoa real. Nomes de produtos aparecem só como texto.
 - Coletar ou guardar dados do visitante.
 - Publicar chave secreta. A site key da TensorPass é pública; chave de provedor de IA nunca entra no repositório.

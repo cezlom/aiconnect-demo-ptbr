@@ -1,5 +1,7 @@
 # AI Connect em português
 
+> **In English:** a bilingual demo (English and Brazilian Portuguese) of TensorPass AI Connect, by Cezar Machado. The chat is a labelled simulation until a site key is set; the official SDK is already wired. It also shows a gap in SDK 0.1.29, whose prompt-injection guard does not read Portuguese, and a set of patterns that covers it. [Open the demo](https://cezlom.github.io/aiconnect-demo-ptbr/?lang=en).
+
 Demo em português do Brasil do [AI Connect](https://github.com/tensorpass/aiconnect), o SDK da TensorPass que põe um chat de IA no site usando a conta do próprio visitante. O site não guarda chave de provedor e não paga por resposta.
 
 **Ver a demo:** https://cezlom.github.io/aiconnect-demo-ptbr/
@@ -7,6 +9,7 @@ Demo em português do Brasil do [AI Connect](https://github.com/tensorpass/aicon
 ## O que tem aqui
 
 - **Fluxo em três passos:** o visitante conecta a conta, pergunta no site e a conta dele responde.
+- **Dois idiomas:** a página começa em inglês, com escolha de idioma na entrada e troca no topo. O chat responde na língua da pergunta. `?lang=en` e `?lang=pt` abrem direto no idioma.
 - **Cena 3D do fluxo:** página, filtro, carteira e conta de IA sobre uma placa de circuito. A câmera acompanha a rolagem e segue a pergunta feita no chat.
 - **Chat demonstrativo:** imita conexão, aprovação, consulta aos dados e resposta. É simulado e está marcado como tal.
 - **Filtro contra injeção de prompt em pt-BR:** o filtro do SDK 0.1.29 não lê português. A demo traz padrões prontos para o campo `questionPatterns` e mostra 12 ataques sendo barrados, ou não, na cena.
@@ -47,6 +50,7 @@ Se o SDK não carregar, a página avisa e mantém a demonstração. Detalhes em 
 | --- | --- |
 | `index.html` | A página |
 | `assets/js/config.js` | Site key e versão do SDK |
+| `assets/js/idiomas.js` | Textos em inglês e português |
 | `assets/js/conhecimento.js` | Fatos e busca, usados pela demonstração e pelo SDK |
 | `assets/js/filtro-pt.js` | Padrões de injeção de prompt em português |
 | `assets/js/respondedor.js` | Atendente simulado e ferramenta para o SDK |
@@ -54,9 +58,14 @@ Se o SDK não carregar, a página avisa e mantém a demonstração. Detalhes em 
 | `assets/js/sdk-real.js` | Carregamento do SDK oficial |
 | `assets/js/cena.js` | Cena 3D |
 | `assets/js/three.min.js` | Recorte do three.js 0.188.0, sem CDN |
+| `assets/js/textura-placa.js` | Textura da placa de circuito |
 | `assets/js/pagina.js` | Comportamento da página |
 | `estilo.md` | Guia visual, de texto e de código |
 | `docs/decisoes.md` | Decisões técnicas e o que falta |
+
+## Imagens
+
+A imagem da entrada (`assets/img/entrada.webp`) e a textura da placa foram geradas no Google Flow, com inteligência artificial. As bandeiras e os ícones são desenhos próprios em SVG.
 
 ## Autor
 
