@@ -88,12 +88,13 @@
       <div class="demo">
         <div class="chat" data-chat>
           <div class="chat-topo">
+            <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#1d4f9c"/><path d="M31 15v-4" stroke="#dfe9fa" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="10" r="2.4" fill="#86c5ff"/><rect x="11" y="15" width="26" height="20" rx="7" fill="#dfe9fa"/><rect x="14.5" y="18.5" width="19" height="13" rx="4.5" fill="#0a1730"/><path d="M20 22.5v2.5M28 22.5v2.5M21 28q3 2.4 6 0" fill="none" stroke="#86c5ff" stroke-width="2.4" stroke-linecap="round"/></svg>
             <div>
               <h3 data-t="chat.t">Portfolio assistant</h3>
               <p data-conta>No account connected</p>
             </div>
             <span class="selo" data-t="selo">Simulation</span>
-            <button class="botao-texto" type="button" data-nova hidden data-t="nova">New chat</button>
+            <button class="botao-texto nova" type="button" data-nova hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.400-4.500A7.500 7.500 0 1 1 20 11.500zM12.500 8.500v6M9.500 11.500h6"/></svg><span data-t="nova">New chat</span></button>
           </div>
 
           <div class="mensagens" data-mensagens tabindex="0" role="region" aria-label="Conversation">
@@ -107,8 +108,8 @@
           <form class="compor" data-form novalidate>
             <label class="so-leitor" for="pergunta" data-t="rotulo.pergunta">Your question</label>
             <textarea id="pergunta" name="pergunta" rows="1" maxlength="500" autocomplete="off" placeholder="Write your question" aria-describedby="erro-pergunta"></textarea>
-            <button class="botao botao-principal" type="submit" data-enviar data-t="enviar">Send</button>
-            <button class="botao botao-secundario" type="button" data-parar hidden data-t="parar">Stop</button>
+            <button class="botao botao-principal" type="submit" data-enviar><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 4.2 21 12 3.5 19.800l2.300-6.300L14 12 5.800 10.500z" fill="currentColor"/></svg><span class="so-leitor" data-t="enviar">Send</span></button>
+            <button class="botao botao-secundario" type="button" data-parar hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="so-leitor" data-t="parar">Stop</span></button>
             <p class="erro" id="erro-pergunta" data-erro role="alert"></p>
           </form>
         </div>

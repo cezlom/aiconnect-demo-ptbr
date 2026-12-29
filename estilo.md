@@ -68,8 +68,17 @@ Linhas de texto com até 72 caracteres. Títulos em caixa de frase, sem rótulo 
 
 - Texto nunca disputa com a cena: o assunto é deslocado para o lado, o texto recebe um fundo escuro, ou a cena sai.
 - Poucas trilhas e poucos componentes na placa. O olho deve ir para o fluxo.
-- Laranja é só ida, azul é só volta, vermelho é só ataque.
-- Materiais foscos em azul-marinho. Só o fluxo e o núcleo da conta brilham.
+- Laranja é só ida, azul é só volta, vermelho é só ataque. Verde marca o que está resolvido: aprovado e custo zero.
+- Materiais foscos em azul-marinho. Só o fluxo brilha, e o texto dos balões não pode estourar.
+- Cada passo precisa ser entendido só pela imagem, com objetos que a pessoa já conhece:
+
+| Passo | Símbolo | O que conta |
+| --- | --- | --- |
+| 1 | Carteira com o cartão da pessoa e um selo verde | A conta é dela e o site foi aprovado |
+| 2 | Janela do site com um balão laranja | A pergunta sai do site |
+| 3 | Robô com um balão azul e a ficha de custo zero | A IA dela responde, sem custo para o site |
+
+- A pergunta do passo 2 e a resposta do passo 3 são a mesma conversa. Os objetos ficam de frente para a câmera.
 - O `canvas` é decorativo (`aria-hidden`). Tudo que ele mostra também está em texto.
 
 ## Componentes
@@ -88,22 +97,35 @@ Altura mínima de 48 px. O texto diz o que acontece ("Conectar minha IA", não "
 
 ### Cards
 
-Só dois blocos têm moldura: o chat e a janela de conexão, porque são áreas de interação. Casos de teste e textos usam divisória. Raio de 14 px, sem sombra.
+Só dois blocos têm moldura: o chat e a janela de conexão, porque são áreas de interação. Casos de teste e textos usam divisória. A janela tem raio de 14 px, sem sombra. O chat tem raio de 20 px e uma sombra leve, para parecer um aplicativo sobre a página.
 
 ### Área de chat
+
+Segue a estrutura de um aplicativo de mensagens, que todo mundo já sabe usar, com as cores do site e sem imitar marca nenhuma.
+
+| Parte | Cor | Detalhe |
+| --- | --- | --- |
+| Barra do contato | `#0d2145`, texto branco | Robô do passo 3 como foto |
+| Fundo | `#e4ebf5` | Trilhas de circuito bem claras |
+| Fala do visitante | `#ffd9ba` | À direita, com hora e marca de envio |
+| Resposta | Branco | À esquerda, com fonte e hora |
+| Perguntas prontas | Branco com borda azul | À direita, onde a fala vai aparecer |
+| Enviar | `--laranja` | Botão redondo com ícone; o nome continua para leitor de tela |
+
+Um traço quer dizer enviada. Dois traços azuis, respondida.
 
 | Estado | O que aparece |
 | --- | --- |
 | Vazio | Convite e quatro perguntas prontas |
 | Sem conexão | A pergunta fica guardada, com o botão "Conectar minha IA" |
-| Carregando | O passo atual em palavras, e "Parar" no lugar de "Enviar" |
+| Carregando | O passo atual em palavras, com três pontos, e "Parar" no lugar de "Enviar" |
 | Respondido | Texto, "Resposta de exemplo" e link da fonte |
 | Barrado pelo filtro | O motivo e o que dá para perguntar |
 | Interrompido | "Resposta interrompida", com o texto já escrito |
 | Erro de campo | Mensagem embaixo do campo, com o foco nele |
 | SDK indisponível | Aviso curto, e a demonstração continua |
 
-O selo "Simulação" fica visível enquanto o chat real não estiver ligado.
+O selo "Simulação" fica visível enquanto o chat real não estiver ligado. No celular ele vira uma faixa abaixo da barra.
 
 ### Movimento
 
