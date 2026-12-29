@@ -12,7 +12,7 @@ Demo em português do Brasil do [AI Connect](https://github.com/tensorpass/aicon
 - **Dois idiomas:** a página começa em inglês, com escolha de idioma na entrada e troca no topo. O chat responde na língua da pergunta. `?lang=en` e `?lang=pt` abrem direto no idioma.
 - **Cena 3D do fluxo:** uma carteira aprovada, a janela do site com a pergunta e um robô com a resposta, sobre uma placa de circuito. A câmera acompanha a rolagem. Depois do terceiro passo, a cena se dissolve em um fundo branco para a leitura e o teste.
 - **Chat demonstrativo:** tem a estrutura de um aplicativo de mensagens e imita conexão, aprovação, consulta aos dados e resposta. É simulado e está marcado como tal.
-- **Filtro contra injeção de prompt em pt-BR:** o filtro do SDK 0.1.29 não lê português. A demo traz padrões prontos para o campo `questionPatterns` e mostra 12 ataques sendo barrados, ou não, na cena.
+- **Filtro contra injeção de prompt em pt-BR:** o filtro do SDK 0.1.29 não lê português. A demo traz padrões prontos para o campo `questionPatterns` e deixa o visitante testar: ele dispara o mesmo ataque em inglês, em português e em português com os padrões, e vê na cena 3D se a frase para no filtro ou chega à IA. O veredito vem do filtro real do SDK, que roda na página. O resto da página abre depois das três rodadas, com a opção de pular.
 - **Avaliação ao vivo:** treze casos de teste no formato do [olimach-agent-evals](https://github.com/cezlom/olimach-agent-evals). Um botão roda uma simulação de defeito rotulada, intencionalmente incorreta, para mostrar os testes reprovando.
 - **SDK oficial já integrado:** falta só a site key do domínio.
 
@@ -52,6 +52,7 @@ Se o SDK não carregar, a página avisa e mantém a demonstração. Detalhes em 
 | `assets/js/config.js` | Site key e versão do SDK |
 | `assets/js/idiomas.js` | Textos em inglês e português |
 | `assets/js/conhecimento.js` | Fatos e busca, usados pela demonstração e pelo SDK |
+| `assets/js/filtro-sdk.min.js` | Filtro de perguntas original do SDK 0.1.29, para o teste de ataques |
 | `assets/js/filtro-pt.js` | Padrões de injeção de prompt em português |
 | `assets/js/respondedor.js` | Atendente simulado e ferramenta para o SDK |
 | `assets/js/avaliacao.js` | Casos de teste e pontuação |
@@ -71,4 +72,4 @@ A imagem da entrada (`assets/img/entrada.webp`) e a textura da placa foram gerad
 
 Cezar de Oliveira Machado, Engenheiro Especialista em IA e Controle & Automação, MSc em Computação Aplicada pelo IPT e Instrutor III no SENAI desde fevereiro de 2025: [portfólio](https://cezlom.github.io/) e [GitHub](https://github.com/cezlom).
 
-Os fatos pessoais do chat foram conferidos com o perfil real de Cezar no LinkedIn; o modo de simulação de defeito é intencionalmente incorreto e rotulado. Projeto independente, sem vínculo com a TensorPass. Fonte Atkinson Hyperlegible Next sob licença SIL OFL 1.1, com o texto em `assets/css/fontes.css`. three.js sob licença MIT, com o texto em `assets/js/three.min.js`.
+Os fatos pessoais do chat foram conferidos com o perfil real de Cezar no LinkedIn; o modo de simulação de defeito é intencionalmente incorreto e rotulado. Projeto independente, sem vínculo com a TensorPass. Fonte Atkinson Hyperlegible Next sob licença SIL OFL 1.1, com o texto em `assets/css/fontes.css`. three.js sob licença MIT, com o texto em `assets/js/three.min.js`. Filtro do AI Connect sob licença Apache 2.0, com o aviso em `assets/js/filtro-sdk.min.js`.

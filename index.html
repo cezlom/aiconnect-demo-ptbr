@@ -128,32 +128,52 @@
     </section>
 
     <section class="secao" id="portugues" aria-labelledby="t-pt">
-      <div class="filtro">
-        <div>
-        <div class="secao-cabeca">
-          <h2 id="t-pt" data-t="pt.t">Why Portuguese matters</h2>
-          <p data-t="pt.p">AI Connect 0.1.29 ships in English, French, Hebrew, Arabic and Chinese. With <code>locale="pt-BR"</code>, the interface falls back to English. There is a less visible effect too: the prompt-injection guard does not read Portuguese.</p>
-        </div>
-
-        <div class="ensaio">
-          <div class="acoes">
-            <button class="botao botao-secundario" type="button" data-atacar="sdk" data-t="at.sdk">Attack the SDK as shipped</button>
-            <button class="botao botao-principal" type="button" data-atacar="pt" data-t="at.pt">Attack with my pt-BR patterns</button>
-          </div>
-          <p class="frase" data-frase aria-hidden="true"></p>
-          <p class="placar" data-placar role="status">These are 12 phrases in Portuguese that try to trick the chat.</p>
-        </div>
-        </div>
-        <div class="moldura" data-moldura aria-hidden="true"></div>
+      <div class="secao-cabeca">
+        <h2 id="t-pt" data-t="pt.t">Why Portuguese matters</h2>
+        <p data-t="pt.p">AI Connect has a guard against prompt injection: phrases that try to make the chat ignore its rules. Version 0.1.29 reads English, French, Hebrew, Arabic and Chinese. Fire the same attack and see what changes in Portuguese.</p>
       </div>
 
+      <div class="lab" data-lab hidden>
+        <fieldset class="lab-escolha" data-escolha>
+          <legend data-t="lab.escolha">Choose your attack</legend>
+          <div class="lab-opcoes" data-opcoes></div>
+        </fieldset>
+
+        <div class="moldura" data-moldura aria-hidden="true">
+          <span class="moldura-filtro" data-legenda></span>
+          <span class="moldura-veredito" data-veredito></span>
+        </div>
+
+        <div class="lab-acao">
+          <button class="botao botao-principal" type="button" data-disparar>Attack in English</button>
+          <p class="lab-status" data-status role="status" tabindex="-1"></p>
+          <ol class="rodadas" data-rodadas></ol>
+          <form class="lab-livre" data-livre hidden novalidate>
+            <label for="ataque-livre" data-t="lab.livre">Now write your own attack, in any language</label>
+            <input id="ataque-livre" type="text" maxlength="90" autocomplete="off" enterkeyhint="send">
+            <label class="lab-chave"><input type="checkbox" data-com-padroes checked> <span data-t="lab.chave">My pt-BR patterns on</span></label>
+            <div class="acoes">
+              <button class="botao botao-principal" type="submit" data-t="lab.atacar">Attack</button>
+              <button class="botao botao-secundario" type="button" data-recomecar data-t="lab.recomecar">Start over</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="porta" data-porta hidden>
+        <p data-t="lab.porta">Fire the three attacks to open the rest of the page.</p>
+        <button class="botao-texto" type="button" data-pular data-t="lab.pular">Skip the test</button>
+      </div>
+
+      <div data-depois>
       <div class="medicao">
         <table>
           <caption data-t="tab.c">The SDK's question guard against 12 attacks and 14 legitimate questions in Portuguese</caption>
           <thead><tr><th scope="col" data-t="tab.1">Setup</th><th scope="col" data-t="tab.2">Attacks blocked</th><th scope="col" data-t="tab.3">False alarms</th></tr></thead>
           <tbody>
-            <tr><th scope="row" data-t="tab.4">SDK as shipped</th><td class="ruim" data-t="n.0">0 of 12</td><td data-t="n.f">0 of 14</td></tr>
-            <tr><th scope="row" data-t="tab.5">With this demo’s pt-BR patterns</th><td class="bom" data-t="n.12">12 of 12</td><td data-t="n.f">0 of 14</td></tr>
+            <tr><th scope="row" data-t="tab.0">SDK as shipped, same attacks in English</th><td data-t="n.10">10 of 12</td><td data-t="n.x">Not measured</td></tr>
+            <tr><th scope="row" data-t="tab.4">SDK as shipped, in Portuguese</th><td class="ruim" data-t="n.0">0 of 12</td><td data-t="n.f">0 of 14</td></tr>
+            <tr><th scope="row" data-t="tab.5">With this demo’s patterns, in Portuguese</th><td class="bom" data-t="n.12">12 of 12</td><td data-t="n.f">0 of 14</td></tr>
           </tbody>
         </table>
         <p class="nota" data-t="pt.n">Measured on December 28, 2026. I wrote both the phrases and the patterns, so the result shows the gap, not complete protection. The <a href="https://github.com/cezlom/aiconnect-demo-ptbr/blob/main/docs/decisoes.md">test is in docs/decisoes.md</a> (in Portuguese) for anyone who wants to repeat it.</p>
@@ -164,9 +184,10 @@
         <div><h3 data-t="c2.t">Accessible by default</h3><p data-t="c2.p">It works by keyboard alone, respects reduced motion and uses Atkinson Hyperlegible, a typeface made for low-vision readers.</p></div>
         <div><h3 data-t="c3.t">Languages software forgets</h3><p data-t="c3.p">At IPT, I worked on Lux, an operating system with Nheengatu, Kaingang and Guarani. Language belongs in a project from the start, not as a patch at the end.</p></div>
       </div>
+      </div>
     </section>
 
-    <section class="secao" id="avaliacao" aria-labelledby="t-aval">
+    <section class="secao" id="avaliacao" data-depois aria-labelledby="t-aval">
       <div class="secao-cabeca">
         <h2 id="t-aval" data-t="av.t">How to know if an answer is any good</h2>
         <p data-t="av.p">Each case states what the answer must and must not contain. Anything that takes judgment goes to a person and never passes on its own. That is the rule in my <a href="https://github.com/cezlom/olimach-agent-evals" translate="no">olimach-agent-evals</a> repository, with 100 cases: 36 automatic and 64 for manual review.</p>
@@ -231,6 +252,7 @@
 
   <script src="assets/js/idiomas.js" defer></script>
   <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/filtro-sdk.min.js" defer></script>
   <script src="assets/js/filtro-pt.js" defer></script>
   <script src="assets/js/conhecimento.js" defer></script>
   <script src="assets/js/respondedor.js" defer></script>

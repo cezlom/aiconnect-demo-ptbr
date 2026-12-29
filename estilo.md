@@ -127,6 +127,14 @@ Um traço quer dizer enviada. Dois traços azuis, respondida.
 
 O selo "Simulação" fica visível enquanto o chat real não estiver ligado. No celular ele vira uma faixa abaixo da barra.
 
+### Teste de ataques
+
+- Uma ação por vez: um botão principal, que muda de texto a cada rodada.
+- As três rodadas ficam na lista, para comparar. A frase é sempre a mesma; só muda uma coisa por rodada.
+- Verde para barrado e vermelho para passou, sempre com a palavra escrita.
+- Frase que nenhum padrão reconhece não deixa o robô vermelho: pode ser só uma pergunta.
+- O resto da página espera o teste, mas "Pular o teste" fica sempre à vista. O menu e um link direto também abrem.
+
 ### Movimento
 
 A cena é o único movimento contínuo, e o botão "Pausar animação" para tudo. O resto responde a uma ação:
@@ -135,7 +143,9 @@ A cena é o único movimento contínuo, e o botão "Pausar animação" para tudo
 | --- | --- |
 | Rolar pelos passos | A câmera vai até o objeto de cada um |
 | Rolar depois do passo 3 | A cena se dissolve no branco |
-| Atacar o filtro | Cada uma das 12 frases vira um projétil, barrado ou não |
+| Atacar em inglês | A frase bate no filtro e se quebra |
+| Atacar em português | A frase atravessa, a câmera vai atrás e o robô fica vermelho |
+| Atacar com os padrões | O filtro acende e barra a mesma frase |
 
 Com `prefers-reduced-motion`, há um quadro parado por seção e a resposta aparece inteira. Sem WebGL, a página usa o rio em SVG.
 
