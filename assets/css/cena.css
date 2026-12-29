@@ -1,16 +1,23 @@
 /* Camada 3D. Tudo depende da classe .com-3d, que cena.js põe no <html> quando o WebGL funciona.
    Sem ela, a página fica com o rio em SVG e o layout de estilo.css. */
 
-.cena, .rotulos, .pausar, .janela-3d { display: none; }
+.cena, .rotulos, .pausar, .moldura { display: none; }
 
 .com-3d .cena { display: block; position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-.com-3d body { background: none; }
 .com-3d .rio, .com-3d .abertura::before { display: none; }
 
 .com-3d .rotulos { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .rotulos span { position: absolute; left: 0; top: 0; padding: .25rem .7rem; border: 1px solid var(--linha); border-radius: 8px; background: rgb(5 12 28 / .82); font-size: .98rem; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .25s; }
-
 .com-3d main { position: relative; z-index: 1; }
+
+/* ---------- Cabeçalho: acompanha a rolagem e troca de tom com a página ---------- */
+
+.topo { position: sticky; top: 0; z-index: 2; padding-bottom: 1.25rem; background: linear-gradient(rgb(5 12 28 / .95) 60%, transparent); }
+.no-claro .topo { --texto: #0a1730; --suave: #46587a; --azul-claro: #0b5cb5; background: linear-gradient(#fff 74%, transparent); }
+.na-passagem .topo { background: none; }
+.com-3d .pausar { display: inline-flex; align-items: center; gap: .45rem; }
+.icone-tocar, .pausada .icone-pausa { display: none; }
+.pausada .icone-tocar { display: inline; }
 
 /* ---------- Abertura e viagem pelos três passos ---------- */
 
@@ -20,89 +27,62 @@
 .com-3d .passos { display: block; padding: 0; margin: 0; }
 .com-3d .passos li { display: flex; justify-self: stretch; width: auto; min-height: 82svh; padding: 0 var(--margem); align-items: center; justify-content: flex-start; text-align: left; }
 .com-3d .passos li::before { display: none; }
+/* Espaço para o passo 3 ser lido inteiro antes de o branco começar. */
+.com-3d .passos li:last-child { margin-bottom: 22svh; }
 .com-3d .passo { width: min(27rem, 100%); }
 .com-3d .passo-no { position: static; display: grid; width: 52px; height: 52px; margin-bottom: 1rem; font-size: 1.45rem; }
 .com-3d .passos h2 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; }
 .com-3d .passos p { margin-top: .9rem; font-size: 1.25rem; line-height: 1.45; color: var(--texto); }
+.com-3d .estado, .com-3d .linha-fina { color: #c6d4ec; }
 
-/* ---------- Chat com janela para a cena ---------- */
+/* ---------- Chat ---------- */
 
-.com-3d .janela-3d { display: block; height: 300px; }
-.com-3d .caminho { padding: 1.25rem 1.5rem; border-radius: var(--raio); background: rgb(8 19 41 / .93); }
-.com-3d .caminho ol { margin-top: .9rem; }
-.com-3d .caminho li { padding-bottom: .9rem; }
-.com-3d .caminho li span { font-size: .95rem; line-height: 1.4; display: block; }
+.chat, .chat-real { scroll-margin-top: 84px; }
 
-/* ---------- Painéis: texto longo nunca fica direto sobre a cena ---------- */
+/* ---------- Ataques ao filtro: a cena volta, contida em uma moldura ---------- */
 
-.com-3d .medicao, .com-3d .colunas, .com-3d .casos, .com-3d .casos + .nota { background: rgb(8 19 41 / .93); }
-.com-3d .medicao { padding: 1.5rem; border-radius: var(--raio); }
-.com-3d .colunas { padding: 1.75rem; border-radius: var(--raio); }
-.com-3d .casos { padding: 0 1.5rem; margin-top: 1rem; border-radius: var(--raio) var(--raio) 0 0; }
-.com-3d .casos > li:first-child { border-top: 0; }
-.com-3d .casos + .nota { max-width: none; padding: 1.25rem 1.5rem; border-radius: 0 0 var(--raio) var(--raio); }
-.com-3d .nota, .com-3d .estado, .com-3d .linha-fina, .com-3d .secao-cabeca p { color: #c6d4ec; }
-.com-3d .rodape { position: relative; z-index: 1; }
-
-/* ---------- Ataques ao filtro ---------- */
-
-.ensaio { margin-bottom: 1.5rem; }
-.frase { min-height: 3.2em; margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; }
+.filtro { margin-bottom: 2.5rem; }
+.ensaio { margin-top: 1.5rem; }
+.frase { min-height: 3.2em; margin-top: 1rem; font-size: 1.125rem; }
 .frase[data-resultado='passou'] { color: var(--laranja-claro); }
 .frase[data-resultado='barrada'] { color: var(--azul-claro); }
 .frase:empty { min-height: 0; }
 .placar { margin-top: .5rem; font-weight: 700; }
-
-.com-3d .pausar { display: inline-flex; align-items: center; }
-.pausar { gap: .45rem; }
-.icone-tocar, .pausada .icone-pausa { display: none; }
-.pausada .icone-tocar { display: inline; }
+.com-3d .moldura { display: block; position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--raio); background: #050c1c; }
+.com-3d .moldura .cena { position: absolute; z-index: 0; }
 
 @media (min-width: 900px) {
   .com-3d h1 { max-width: 11ch; font-size: clamp(3rem, 1.2rem + 4.3vw, 5.4rem); }
   .com-3d .linha-fina { max-width: 30rem; }
   .com-3d .estado { max-width: 28rem; }
   .com-3d .passos li { background: linear-gradient(90deg, rgb(5 12 28 / .88), rgb(5 12 28 / .5) 38%, transparent 58%); }
-  .com-3d #portugues .secao-cabeca, .com-3d .ensaio { max-width: 32rem; }
-  /* Escurece só o lado do texto, para as trilhas da placa não cruzarem as letras. */
-  .com-3d #portugues { background: linear-gradient(90deg, rgb(5 12 28 / .9), rgb(5 12 28 / .7) 40%, transparent 54%); }
-  .com-3d .demo { grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 1fr); grid-template-rows: auto 1fr; gap: 1rem 2rem; }
-  .com-3d .chat, .com-3d .chat-real { grid-row: 1 / span 2; }
-  .com-3d .medicao { width: min(38rem, 50%); }
-  .com-3d #portugues .colunas { margin-top: 40vh; }
+  /* O escurecimento do passo 3 some junto com o texto dele. */
+  .com-3d .passos li:last-child { position: relative; isolation: isolate; }
+  .com-veu.com-3d .passos li:last-child { background: none; }
+  .com-veu.com-3d .passos li:last-child::after { content: ''; position: absolute; inset: -9svh 0; z-index: -1; background: radial-gradient(ellipse 40% 55% at 12% 50%, rgb(5 12 28 / .95), rgb(5 12 28 / .75) 50%, transparent); opacity: calc(1 - var(--claro, 0) * 1.8); }
+  /* Em janela baixa, o chat inteiro cabe abaixo do cabeçalho fixo. */
+  .chat { height: min(640px, calc(100svh - 108px)); min-height: 400px; }
+  .com-3d .filtro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem 3.5rem; align-items: center; }
+  .com-3d .filtro .secao-cabeca { margin-bottom: 0; }
 }
 
-/* Celular: a cena ocupa a parte de cima e o texto vem embaixo, com fundo próprio. */
-@media (max-width: 899px) {
-  .com-3d .abertura-texto { justify-content: flex-start; padding-top: .5rem; padding-bottom: 42svh; }
-  .com-3d .passos li { align-items: flex-end; padding-bottom: 14svh; }
-  .com-3d .passo { width: 100%; padding: 1.25rem; border-radius: var(--raio); background: rgb(8 19 41 / .9); }
-  .com-3d .janela-3d { order: -1; height: min(210px, 24svh); }
-  .com-3d .demo { gap: 1rem; }
-  .com-3d .chat { height: min(540px, 66svh); min-height: 400px; }
-  .com-3d .ensaio { margin-bottom: 58svh; padding: 1.25rem; border-radius: var(--raio); background: rgb(8 19 41 / .93); }
-  .com-3d #portugues .secao-cabeca { padding: 1.25rem; border-radius: var(--raio); background: rgb(8 19 41 / .9); }
-}
-
-@media (prefers-reduced-motion: reduce) { .com-3d .pausar { display: none; } }
-@media (forced-colors: active) { .com-3d .cena, .com-3d .rotulos { display: none; } }
-
-/* O cabeçalho acompanha a rolagem: idioma, pausa e seções ficam sempre à mão. */
-.com-3d .topo { position: sticky; top: 0; z-index: 2; background: linear-gradient(rgb(5 12 28 / .95) 60%, transparent); padding-bottom: 1.25rem; }
-
+/* Celular: a cena ocupa a parte de cima e o texto dos passos vem embaixo, com fundo próprio. */
 @media (max-width: 899px) {
   .topo { gap: 0 1rem; padding-block: .25rem .9rem; }
   .topo nav { display: none; }
   .comandos .botao-texto { padding-inline: 0; }
   .pausar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .pausar { min-width: 48px; justify-content: center; }
+  .com-3d .pausar { min-width: 48px; justify-content: center; }
   .pausar .globo { width: 26px; height: 26px; }
-  .com-3d .ensaio { scroll-margin-top: 4.5rem; }
+  .com-3d .abertura-texto { justify-content: flex-start; padding-top: .5rem; padding-bottom: 42svh; }
+  .com-3d .passos li { align-items: flex-end; padding-bottom: 14svh; }
+  .com-3d .passo { width: 100%; padding: 1.25rem; border-radius: var(--raio); background: rgb(8 19 41 / .9); }
+  .ensaio { scroll-margin-top: 4.5rem; }
+  .com-3d .moldura { margin-top: 1.25rem; }
 }
 
-/* Em janela baixa, o chat inteiro cabe abaixo do cabeçalho fixo. */
-.com-3d .chat, .com-3d .chat-real { scroll-margin-top: 84px; }
-@media (min-width: 900px) { .com-3d .chat { height: min(640px, calc(100svh - 108px)); min-height: 400px; } }
+@media (prefers-reduced-motion: reduce) { .com-3d .pausar { display: none; } }
+@media (forced-colors: active) { .com-3d .cena, .com-3d .rotulos, .com-3d .moldura { display: none; } }
 
 /* A página não rola por trás da tela de entrada. */
 html:has(.entrada[open]) { overflow: hidden; }

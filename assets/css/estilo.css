@@ -25,7 +25,7 @@
   --aic-inline-height: 600px;
 }
 /* Mesma especificidade da folha que o SDK injeta, reforçada para vencer pela seleção. */
-html[data-aic-theme='dark'] {
+html[data-aic-theme='light'] .claro {
   --aic-ink: var(--texto);
   --aic-muted: var(--suave);
   --aic-surface: var(--painel);
@@ -36,6 +36,25 @@ html[data-aic-theme='dark'] {
   --aic-focus: var(--azul-claro);
   --aic-field-edge: var(--borda-campo);
   --aic-radius: var(--raio);
+}
+
+/* Tema claro, para ler e testar. Mesmos nomes de variável, então os componentes não mudam. */
+.claro {
+  --fundo: #ffffff;
+  --painel: #f5f8fd;
+  --painel-alto: #e8eff9;
+  --linha: #d3deee;
+  --borda-campo: #6a7f9f;
+  --texto: #0a1730;
+  --suave: #46587a;
+  --laranja-claro: #ad4300;
+  --azul: #0b6fd6;
+  --azul-claro: #0b5cb5;
+  --verde: #0f6b3c;
+  --vermelho: #b3261e;
+  --visitante: #ffe3cd;
+  color: var(--texto);
+  color-scheme: light;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -79,7 +98,7 @@ main:focus, h2:focus { outline: none; } /* recebem foco só por script ou pelo a
 .botao:active { transform: translateY(1px); }
 .botao:focus-visible { border-radius: 10px; }
 .botao-principal { background: var(--laranja); color: var(--sobre-laranja); }
-.botao-principal:hover { background: var(--laranja-claro); color: var(--sobre-laranja); }
+.botao-principal:hover { background: #ff9a4d; color: var(--sobre-laranja); }
 .botao-secundario { background: transparent; border-color: var(--borda-campo); color: var(--texto); }
 .botao-secundario:hover { background: var(--painel-alto); border-color: var(--azul-claro); }
 .botao:disabled { background: var(--painel-alto); border-color: transparent; color: var(--suave); cursor: not-allowed; }
@@ -103,7 +122,7 @@ main:focus, h2:focus { outline: none; } /* recebem foco só por script ou pelo a
 
 .entrada { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--texto); background: var(--fundo) url('../img/entrada.webp') 72% center / cover no-repeat; }
 .entrada[open] { display: grid; align-items: center; }
-.entrada::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(5 12 28 / .92), rgb(5 12 28 / .55) 48%, transparent 75%); }
+.entrada::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(5 12 28 / .97), rgb(5 12 28 / .82) 46%, rgb(5 12 28 / .38) 80%); }
 .entrada::backdrop { background: var(--fundo); }
 .entrada-texto { position: relative; padding: 2rem var(--margem); max-width: 60rem; }
 .entrada-marca { font-weight: 750; }
@@ -116,7 +135,7 @@ main:focus, h2:focus { outline: none; } /* recebem foco só por script ou pelo a
 @media (max-width: 700px) {
   .entrada { background-position: 78% top; background-size: auto 62%; }
   .entrada[open] { align-items: end; }
-  .entrada::before { background: linear-gradient(0deg, var(--fundo) 40%, rgb(5 12 28 / .2) 75%); }
+  .entrada::before { background: linear-gradient(0deg, var(--fundo) 42%, rgb(5 12 28 / .4) 80%); }
   .entrada-idiomas .botao { width: 100%; }
 }
 
@@ -172,6 +191,21 @@ h1 { max-width: 17ch; font-size: clamp(2.5rem, 1.4rem + 4.9vw, 5.25rem); font-we
 @keyframes correr { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes acender { from { opacity: 0; } to { opacity: .2; } }
 
+/* ---------- Do escuro para o claro ---------- */
+
+.veu { display: none; }
+/* Sem script: corte simples, com uma faixa de passagem. */
+main .claro { background: linear-gradient(#050c1c, #fff 30vh); padding-top: 24vh; }
+.rodape.claro { background: var(--painel); }
+/* Com script: o véu branco cobre a cena aos poucos, o passo 3 some e a leitura aparece. */
+.com-veu .veu { display: block; position: fixed; inset: 0; z-index: -1; background: #fff; opacity: var(--claro, 0); pointer-events: none; }
+.com-veu main .claro { background: none; padding-top: 0; opacity: calc((var(--claro, 0) - .35) / .65); }
+/* Terminada a passagem, a área de leitura tem fundo próprio e não depende do véu. */
+.no-claro:not(.na-passagem) main .claro { background: var(--fundo); opacity: 1; }
+.com-veu .passos li:last-child > * { opacity: calc(1 - var(--claro, 0) * 1.8); }
+.com-veu .rodape { margin-top: 0; }
+.com-veu main .claro { padding-bottom: clamp(4.5rem, 10vw, 8rem); }
+
 /* ---------- Seções ---------- */
 
 .secao { padding: clamp(4.5rem, 10vw, 8rem) var(--margem) 0; scroll-margin-top: -2rem; }
@@ -197,7 +231,7 @@ h1 { max-width: 17ch; font-size: clamp(2.5rem, 1.4rem + 4.9vw, 5.25rem); font-we
 .sugestao:hover { border-color: var(--azul-claro); }
 
 .fala { max-width: min(88%, 38rem); overflow-wrap: anywhere; }
-.fala-visitante { align-self: flex-end; padding: .65rem .95rem; border-radius: 14px 14px 4px 14px; background: #7a3300; }
+.fala-visitante { align-self: flex-end; padding: .65rem .95rem; border-radius: 14px 14px 4px 14px; background: var(--visitante); }
 .fala-assistente, .fala-espera { align-self: flex-start; padding-left: 1rem; border-left: 3px solid var(--azul); }
 .fala-espera { display: grid; justify-items: start; gap: .75rem; border-color: var(--laranja); }
 .passo-atual { color: var(--azul-claro); font-size: .95rem; }
