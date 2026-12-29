@@ -20,6 +20,21 @@ Estado em 28 de dezembro de 2026, com o AI Connect 0.1.29.
 
 `conhecimento.js` guarda os fatos e a busca. O chat simulado chama essa busca direto. O SDK recebe a mesma busca pela propriedade `tools`, com `listTools` e `callTool`, o caminho oficial para site estático sem servidor MCP. Ligar a chave troca quem escreve a resposta, não de onde vêm os dados.
 
+### Cena 3D com three.js no próprio repositório
+
+O fluxo do AI Connect tem lugares e sentido, então virou um espaço que se percorre. O filtro fica junto da página, e não da carteira, porque é na página que o SDK roda o filtro de perguntas.
+
+`three.min.js` é um recorte do three.js 0.188.0, só com as classes usadas, reunidas uma vez com esbuild em um script comum. São cerca de 600 KB, ou 150 KB comprimidos. Ficou no repositório para não depender de CDN e para funcionar abrindo o arquivo direto, onde módulos são bloqueados. Quem altera a página não precisa de build; só trocar a versão do three.js exige gerar o recorte de novo.
+
+Proteções:
+
+- Sem WebGL, a página usa o rio em SVG e continua completa.
+- Aparelho lento perde primeiro o brilho, depois a resolução.
+- Aba escondida para de desenhar.
+- Com `prefers-reduced-motion`, a cena mostra um quadro parado por seção.
+
+Na cena de ataques, o resultado com os padrões pt-BR é calculado na hora. O do SDK como vem repete a medição abaixo, porque o SDK só é carregado quando há site key.
+
 ### SDK carregado só com chave válida
 
 Sem uma chave que comece com `tpk_`, a página não faz nenhum pedido a outro domínio. Com a chave, `sdk-real.js` carrega o arquivo oficial do jsDelivr, com versão fixa e hash de integridade. Rede fora, arquivo alterado ou demora acima de 12 segundos levam ao mesmo resultado: um aviso curto e a demonstração no lugar.
@@ -117,6 +132,7 @@ Com a chave, quem não tem carteira nem conta conectada recebe 3 respostas grát
 ## O que foi verificado
 
 - Chromium, Firefox e WebKit (motor do Safari) em 1440 e 390 px, e Chromium também em 360 px, sem erro no console e sem rolagem lateral no modo demonstração.
+- Cena 3D no Chromium e no WebKit, desenhada por software. No Firefox de teste não havia WebGL, e a versão em SVG entrou no lugar.
 - Abertura direta do arquivo e em subpasta, como no GitHub Pages.
 - Navegação por teclado e checagem automática com axe-core, sem violação na página e na janela.
 - SDK 0.1.29 montado com chave fictícia e rede bloqueada, mais dois cenários de falha: arquivo fora do ar e arquivo alterado.
