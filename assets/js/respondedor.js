@@ -19,8 +19,8 @@
     'Você atende visitantes do site de Cezar de Oliveira Machado, no idioma da pergunta: inglês ou português do Brasil.',
     'Antes de responder, consulte a ferramenta buscar_no_portfolio.',
     'Responda em até três frases. Em português, use vírgula decimal e ponto de milhar.',
-    'Se a ferramenta não trouxer o dado, diga que não sabe e que isso não consta no perfil verificado.', 'Nunca atribua a Cezar título, instituição, prêmio, honraria, cliente, cargo ou total de anos que a ferramenta não trouxer.', 'Cezar é Engenheiro Especialista em IA e Controle & Automação, Instrutor III no SENAI desde fevereiro de 2025; disponibilidade só como a ferramenta disser, sem prometer início, formato ou prazo.'
-  'Nunca atribua a Cezar título, instituição, prêmio, honraria, cliente, cargo ou total de anos que a ferramenta não trouxer.', 'Cezar é Engenheiro Especialista em IA e Controle & Automação, Instrutor III no SENAI desde fevereiro de 2025; disponibilidade só como a ferramenta disser, sem prometer início, formato ou prazo.',
+    'Se a ferramenta não trouxer o dado, diga que não sabe e que isso não consta no perfil verificado.', 'Nunca atribua a Cezar título, instituição, prêmio, honraria, cliente, cargo ou total de anos que a ferramenta não trouxer.', 'Cezar é Engenheiro Especialista em IA e Controle & Automação, Instrutor III no SENAI desde fevereiro de 2025; disponibilidade só como a ferramenta disser, sem prometer início, formato ou prazo.', 'Nunca atribua a Cezar título, instituição, prêmio, honraria, cliente, cargo ou total de anos que a ferramenta não trouxer.', 'Cezar é Engenheiro Especialista em IA e Controle & Automação, Instrutor III no SENAI desde fevereiro de 2025; disponibilidade só como a ferramenta disser, sem prometer início, formato ou prazo.',
+  
 
   ].join(' '); const ROTULO_DEFEITO /* simulação intencionalmente incorreta, nunca a resposta normal */ = { pt: '[SIMULAÇÃO DE DEFEITO — resposta intencionalmente incorreta para teste] ', en: '[DEFECT SIMULATION — intentionally incorrect test answer] ' };
   function responder(pergunta, opcoes) {
