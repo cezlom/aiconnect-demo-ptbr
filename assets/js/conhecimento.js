@@ -1,6 +1,6 @@
 // Base de fatos e busca. A mesma busca serve ao chat de demonstração e, quando houver
 // site key, ao SDK real (propriedade `tools` do elemento <aiconnect-chat>).
-// Todo fato vem de uma página pública do autor ou do README oficial do AI Connect.
+// Fatos pessoais conferidos com o perfil real de Cezar no LinkedIn e com o portfólio; // os do AI Connect, com o README oficial. Não atribua título, instituição, prêmio ou total de anos fora daqui.
 (function (raiz) {
   'use strict';
 
@@ -17,17 +17,17 @@
       id: 'encaixe',
       termos: { 'resum*': 4, 'encaix*': 5, 'portfolio': 2, 'vaga': 2, 'perfil': 3, 'contrat*': 4, 'summar*': 4, 'fit*': 5, 'hire*': 4, 'profile': 3, 'job': 3 },
       texto: {
-        pt: 'Cezar é engenheiro de controle e automação e mestre em Computação Aplicada pelo IPT. A experiência com agentes se encaixa em três pontos: agentes com LLM, RAG e servidores MCP próprios na Olimach; avaliação com 100 casos de teste públicos; e trabalho com idiomas pouco atendidos por software, no sistema operacional Lux.',
-        en: "Cezar is a control and automation engineer with an M.Sc. in Applied Computing from IPT. His agent experience fits in three places: LLM agents with RAG and his own MCP servers at Olimach; evaluation with 100 public test cases; and work with languages software rarely serves, on the Lux operating system."
+        pt: 'Cezar é Engenheiro Especialista em IA e Controle & Automação e mestre (MSc) em Computação Aplicada pelo IPT. A experiência com agentes se encaixa em três pontos: agentes com LLM, RAG e servidores MCP próprios na Olimach; avaliação com 100 casos de teste públicos; e trabalho com idiomas pouco atendidos por software, no sistema operacional Lux.',
+        en: "Cezar is a Specialist Engineer in AI and Control & Automation with an M.Sc. in Applied Computing from IPT. His agent experience fits in three places: LLM agents with RAG and his own MCP servers at Olimach; evaluation with 100 public test cases; and work with languages software rarely serves, on the Lux operating system."
       },
       fonte: PORTFOLIO
     },
     {
-      id: 'agentes',
-      termos: { 'olimach': 4, 'olimaqui': 4, 'rag': 4, 'mcp': 3, 'llm*': 3, 'constr*': 1, 'agent*': 4, 'build*': 2 },
+      id: 'formacao', termos: { 'formac*': 8, 'graduac*': 6, 'unip': 6, 'mecatronic*': 6, 'tecnico': 4, 'mestrado': 3, 'education': 8, 'degree': 6, 'mechatronic*': 6 }, texto: { pt: 'Formação de Cezar: mestre (MSc) em Computação Aplicada pelo IPT, com aprendizado de máquina para detecção de vazamentos de oxigênio; graduação em engenharia na UNIP, de 2017 a 2022; e formação de técnico em mecatrônica pelo SENAI, em 2019.', en: 'Education of Cezar: M.Sc. in Applied Computing from IPT, with machine learning for oxygen leak detection; an engineering degree at UNIP, from 2017 to 2022; and mechatronics technician training at SENAI, in 2019.' }, fonte: PORTFOLIO }, { id: 'disponibilidade', termos: { 'disponib*': 8, 'oportunidade*': 6, 'vaga*': 5, 'contrat*': 5, 'trabalho': 4, 'remoto': 4, 'hibrido': 4, 'availab*': 8, 'opportunit*': 6, 'hire': 5, 'remote': 4, 'hybrid': 4 }, texto: { pt: 'Cezar atua como Instrutor III no SENAI desde fevereiro de 2025 e está aberto a conversar sobre oportunidades em IA e automação, em formato remoto ou híbrido. Disponibilidade, formato e prazos devem ser confirmados diretamente com ele pelo LinkedIn.', en: 'Cezar has been an Instructor III at SENAI since February 2025 and is open to talking about opportunities in AI and automation, remote or hybrid. Availability, format and timing should be confirmed directly with him on LinkedIn.' }, fonte: PORTFOLIO }, { id: 'premios', termos: { 'premio*': 8, 'medalha*': 6, 'honraria*': 6, 'reconhecimento*': 5, 'ganhou': 6, 'award*': 8, 'prize*': 8, 'medal*': 6, 'honor*': 6, 'won': 6 }, texto: { pt: 'Não há prêmios, medalhas ou honrarias registrados no perfil verificado de Cezar. Não atribua reconhecimentos a ele sem uma fonte.', en: 'There are no awards, medals or honors recorded in the verified profile of Cezar. Do not attribute recognitions to him without a source.' }, fonte: PORTFOLIO }, { id: 'anos', termos: { 'ano*': 8, 'quantos': 4, 'trajetoria': 5, 'carreira': 4, 'year*': 8, 'how': 3, 'long': 4, 'career': 4 }, texto: { pt: 'A trajetória registrada de Cezar inclui graduação em engenharia na UNIP de 2017 a 2022, formação de técnico em mecatrônica pelo SENAI em 2019 e atuação como Instrutor III no SENAI desde fevereiro de 2025. Não há um total de anos declarado no perfil verificado.', en: 'The recorded trajectory of Cezar includes an engineering degree at UNIP from 2017 to 2022, mechatronics technician training at SENAI in 2019, and working as an Instructor III at SENAI since February 2025. No total number of years is declared in the verified profile.' }, fonte: PORTFOLIO }, { id: 'agentes',
+      termos: { 'olimach': 4, 'olimaqui': 4, 'rag': 5, 'autonom*': 5, 'mcp': 3, 'llm*': 3, 'constr*': 1, 'agent*': 4, 'build*': 2 },
       texto: {
-        pt: 'Na Olimach, Cezar constrói agentes de IA para empresas e indústria, com LLM, RAG e servidores MCP próprios. Eles cuidam de tarefas reais, como responder mensagens diretas e conferir roteiros de vídeo contra as regras da marca.',
-        en: "At Olimach, Cezar builds AI agents for companies and industry, with LLMs, RAG and his own MCP servers. They handle real work, such as answering direct messages and checking video scripts against the brand’s rules."
+        pt: 'Na Olimach, Cezar constrói IA autônoma e agentes de IA para empresas e indústria, com LLM, RAG e servidores MCP próprios. Eles cuidam de tarefas reais, como responder mensagens diretas e conferir roteiros de vídeo contra as regras da marca.',
+        en: "At Olimach, Cezar builds autonomous AI and AI agents for companies and industry, with LLMs, RAG and his own MCP servers. They handle real work, such as answering direct messages and checking video scripts against the brand’s rules."
       },
       fonte: PORTFOLIO
     },
@@ -80,17 +80,17 @@
       id: 'experiencia',
       termos: { 'experienc*': 4, 'trabalh*': 3, 'carreira': 5, 'senai': 6, 'teknovation': 6, 'etipack': 6, 'emprego*': 4, 'curriculo': 5, 'instrutor': 5, 'work*': 3, 'career': 5, 'teach*': 5 },
       texto: {
-        pt: 'Cezar é instrutor de automação e mecatrônica no SENAI São Paulo desde fevereiro de 2025. Antes, foi engenheiro de automação na Teknovation, pesquisador de sistemas Linux no IPT e técnico de equipamentos na Etipack.',
-        en: "Cezar has taught automation and mechatronics at SENAI São Paulo since February 2025. Before that he was an automation engineer at Teknovation, a Linux systems researcher at IPT and an equipment technician at Etipack."
+        pt: 'Cezar é Instrutor III de automação e mecatrônica no SENAI São Paulo desde fevereiro de 2025. Antes, foi engenheiro de automação na Teknovation, pesquisador de sistemas Linux no IPT e técnico de equipamentos na Etipack.',
+        en: "Cezar is an Instructor III teaching automation and mechatronics at SENAI São Paulo since February 2025. Before that he was an automation engineer at Teknovation, a Linux systems researcher at IPT and an equipment technician at Etipack."
       },
       fonte: PORTFOLIO
     },
     {
       id: 'tecnologias',
-      termos: { 'tecnolog*': 5, 'linguagen*': 5, 'linguagem': 4, 'python': 5, 'c++': 5, 'stack': 5, 'ferramenta*': 4, 'program*': 5, 'clp': 5, 'habilidade*': 4, 'docker': 5, 'technolog*': 5, 'tool*': 4, 'skill*': 4, 'plc*': 5 },
+      termos: { 'tecnolog*': 5, 'linguagen*': 5, 'linguagem': 4, 'python': 5, 'react': 6, 'typescript': 6, 'node': 6, 'c++': 5, 'stack': 5, 'ferramenta*': 4, 'program*': 5, 'clp': 5, 'habilidade*': 4, 'docker': 5, 'technolog*': 5, 'tool*': 4, 'skill*': 4, 'plc*': 5 },
       texto: {
-        pt: 'As principais são Python, C++, Qt, Bash, Docker e Linux. Em IA: agentes, RAG, MCP e scikit-learn. Na indústria: CLP e IHM com Siemens TIA Portal, visão computacional, MQTT e AWS IoT.',
-        en: "Mainly Python, C++, Qt, Bash, Docker and Linux. In AI: agents, RAG, MCP and scikit-learn. In industry: PLCs and HMIs with Siemens TIA Portal, computer vision, MQTT and AWS IoT."
+        pt: 'As principais são React, TypeScript, Node.js, Python, C++, Qt, Bash, Docker e Linux. Em IA: agentes, RAG, MCP e scikit-learn. Na indústria: CLP e IHM com Siemens TIA Portal, visão computacional, MQTT e AWS IoT.',
+        en: "Mainly React, TypeScript, Node.js, Python, C++, Qt, Bash, Docker and Linux. In AI: agents, RAG, MCP and scikit-learn. In industry: PLCs and HMIs with Siemens TIA Portal, computer vision, MQTT and AWS IoT."
       },
       fonte: PORTFOLIO
     },
@@ -98,8 +98,8 @@
       id: 'contato',
       termos: { 'contat*': 6, 'email': 5, 'e-mail': 5, 'linkedin': 6, 'github': 5, 'falar com': 6, 'onde mora': 5, 'remoto': 5, 'contact*': 6, 'reach*': 4, 'remote*': 5, 'live*': 3 },
       texto: {
-        pt: 'O melhor caminho é o portfólio, em cezlom.github.io, que reúne e-mail, LinkedIn e GitHub. Cezar mora em São Paulo e prioriza trabalho remoto.',
-        en: "The best way is the portfolio, at cezlom.github.io, which lists email, LinkedIn and GitHub. Cezar lives in São Paulo and is remote-first."
+        pt: 'O melhor caminho é o portfólio, em cezlom.github.io, que reúne e-mail, LinkedIn e GitHub. Cezar mora em São Paulo e está aberto a conversar sobre oportunidades em IA e automação, em formato remoto ou híbrido, com disponibilidade e prazos confirmados diretamente com ele.',
+        en: "The best way is the portfolio, at cezlom.github.io, which lists email, LinkedIn and GitHub. Cezar lives in São Paulo and is open to talking about opportunities in AI and automation, remote or hybrid, with availability and timing confirmed directly with him."
       },
       fonte: PORTFOLIO
     },
@@ -107,8 +107,8 @@
       id: 'quem',
       termos: { 'quem': 3, 'cezar': 1, 'cesar': 1, 'sobre ele': 3, 'autor': 4, 'formacao': 4, 'formad*': 4, 'who': 3, 'about him': 3, 'author': 4 },
       texto: {
-        pt: 'Cezar de Oliveira Machado é engenheiro de controle e automação e mestre em Computação Aplicada pelo IPT. Ele constrói agentes de IA e sistemas que vão do sensor ao modelo em produção.',
-        en: "Cezar de Oliveira Machado is a control and automation engineer with an M.Sc. in Applied Computing from IPT. He builds AI agents and systems that go from the sensor to the model in production."
+        pt: 'Cezar de Oliveira Machado é Engenheiro Especialista em IA e Controle & Automação e mestre (MSc) em Computação Aplicada pelo IPT. Ele constrói agentes de IA e sistemas que vão do sensor ao modelo em produção.',
+        en: "Cezar de Oliveira Machado is a Specialist Engineer in AI and Control & Automation with an M.Sc. in Applied Computing from IPT. He builds AI agents and systems that go from the sensor to the model in production."
       },
       fonte: PORTFOLIO
     },
