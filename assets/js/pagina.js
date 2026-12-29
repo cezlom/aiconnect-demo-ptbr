@@ -48,7 +48,6 @@
   /* ---------- Caminho da pergunta ---------- */
 
   function marcarEtapa(indice) {
-    if (window.Cena) window.Cena.etapa(indice);
     [...ui.caminho.children].forEach((li, i) => {
       li.classList.toggle('ativa', i === indice);
       li.classList.toggle('feita', i < indice);
@@ -125,17 +124,17 @@
 
     try {
       marcarEtapa(0);
-      await esperar(700, controle.signal);
+      await esperar(500, controle.signal);
       // O SDK roda o filtro na página, então a pergunta barrada nunca chega à conta do visitante.
       if (barrada) {
         passo.textContent = t('barrada');
       } else {
         marcarEtapa(1);
         passo.textContent = t('conferindo');
-        await esperar(800, controle.signal);
+        await esperar(600, controle.signal);
         marcarEtapa(2);
         passo.textContent = t('consultando');
-        await esperar(1000, controle.signal);
+        await esperar(800, controle.signal);
         passo.textContent = fontes.length ? t('consultou') : t('naoAchou');
         marcarEtapa(3);
       }
@@ -390,6 +389,24 @@
     if (window.Cena) window.Cena.pausar(pausada);
     escreverPausa();
   });
+
+  /* ---------- Passagem do escuro para o claro ---------- */
+
+  // --claro vai de 0 a 1 enquanto a parte clara sobe na tela. O CSS cuida do resto.
+  const raiz = document.documentElement;
+  const claro = $('[data-claro]');
+  function clarear() {
+    const topo = claro.getBoundingClientRect().top / innerHeight;
+    const valor = Math.min(1, Math.max(0, (0.95 - topo) / 0.6));
+    raiz.style.setProperty('--claro', valor.toFixed(3));
+    raiz.classList.toggle('no-claro', valor > 0.5);
+    raiz.classList.toggle('na-passagem', valor > 0.02 && valor < 0.98);
+    $('meta[name=theme-color]').content = valor > 0.5 ? '#ffffff' : '#050c1c';
+  }
+  raiz.classList.add('com-veu');
+  addEventListener('scroll', clarear, { passive: true });
+  addEventListener('resize', clarear);
+  clarear();
 
   /* ---------- Idioma e tela de entrada ---------- */
 

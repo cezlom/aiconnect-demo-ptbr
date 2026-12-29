@@ -14,6 +14,10 @@
   const COR = { fundo: 0x050c1c, painel: 0x10213f, laranja: 0xff7a1a, azul: 0x3aa0ff, claro: 0x86c5ff, texto: 0xedf3ff, vermelho: 0xff4a3d };
   const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
   const estreita = () => innerWidth < 900;
+  const moldura = document.querySelector('[data-moldura]');
+  let naMoldura = false;
+  let largura = innerWidth;
+  let altura = innerHeight;
   const v = (x, y, z) => new T.Vector3(x, y, z);
   const mistura = (a, b, t) => a + (b - a) * t;
   const suave = (t) => t * t * (3 - 2 * t);
@@ -39,9 +43,9 @@
   const sol = new T.DirectionalLight(0xbfd8ff, 2.2);
   sol.position.set(-6, 12, 9);
   cena.add(sol);
-  const luzLaranja = new T.PointLight(COR.laranja, 90, 18);
+  const luzLaranja = new T.PointLight(COR.laranja, 30, 14);
   luzLaranja.position.set(-4, 3, 1.5);
-  const luzAzul = new T.PointLight(COR.azul, 130, 20);
+  const luzAzul = new T.PointLight(COR.azul, 60, 16);
   luzAzul.position.set(9, 4, 2);
   cena.add(luzLaranja, luzAzul);
 
@@ -64,7 +68,7 @@
       textura.anisotropy = Math.min(8, motor.capabilities.getMaxAnisotropy());
       textura.needsUpdate = true;
       materialPlaca.map = textura;
-      materialPlaca.color.set(0x5d7cb0);
+      materialPlaca.color.set(0x24344f);
       materialPlaca.needsUpdate = true;
       if (semMovimento.matches && window.Cena) window.Cena.redesenhar();
     };
@@ -79,7 +83,7 @@
     const pontos = [];
     const ilhas = [];
     const direcoes = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
-    for (let i = 0; i < 210; i += 1) {
+    for (let i = 0; i < 64; i += 1) {
       let x = Math.round((sorte() - 0.5) * 64);
       let z = Math.round((sorte() - 0.5) * 38) - 2;
       let d = Math.floor(sorte() * 4);
@@ -97,9 +101,9 @@
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(new Float32Array(pontos), 3));
-    cena.add(new T.LineSegments(geo, new T.LineBasicMaterial({ color: 0x2f6fb8, transparent: true, opacity: 0.5 })));
+    cena.add(new T.LineSegments(geo, new T.LineBasicMaterial({ color: 0x2f6fb8, transparent: true, opacity: 0.32 })));
 
-    const furos = new T.InstancedMesh(new T.RingGeometry(0.07, 0.15, 14), new T.MeshBasicMaterial({ color: 0x4d95e0 }), ilhas.length);
+    const furos = new T.InstancedMesh(new T.RingGeometry(0.07, 0.15, 14), new T.MeshBasicMaterial({ color: 0x2f659f }), ilhas.length);
     const molde = new T.Object3D();
     molde.rotation.x = -Math.PI / 2;
     ilhas.forEach(([x, z], i) => { molde.position.set(x, 0.015, z); molde.updateMatrix(); furos.setMatrixAt(i, molde.matrix); });
@@ -107,8 +111,8 @@
   })();
 
   (function componentes() {
-    const caixas = new T.InstancedMesh(new T.RoundedBoxGeometry(1, 1, 1, 2, 0.08), metal(0x17305c), 90);
-    const cilindros = new T.InstancedMesh(new T.CylinderGeometry(0.5, 0.5, 1, 20), metal(0x24467f, { metalness: 0.8, roughness: 0.25 }), 50);
+    const caixas = new T.InstancedMesh(new T.RoundedBoxGeometry(1, 1, 1, 2, 0.08), metal(0x122649), 22);
+    const cilindros = new T.InstancedMesh(new T.CylinderGeometry(0.5, 0.5, 1, 20), metal(0x182f58, { metalness: 0.8, roughness: 0.4 }), 9);
     const molde = new T.Object3D();
     // O corredor central fica livre para o rio e para os objetos principais.
     const lugar = () => {
@@ -279,7 +283,7 @@
     molde.updateMatrix();
     pinos.setMatrixAt(i, molde.matrix);
   }
-  const nucleo = new T.Mesh(new T.IcosahedronGeometry(0.66, 1), new T.MeshStandardMaterial({ color: 0x0d3f86, emissive: COR.azul, emissiveIntensity: 1.1, flatShading: true, metalness: 0.4, roughness: 0.25 }));
+  const nucleo = new T.Mesh(new T.IcosahedronGeometry(0.66, 1), new T.MeshStandardMaterial({ color: 0x0d3f86, emissive: COR.azul, emissiveIntensity: 0.8, flatShading: true, metalness: 0.4, roughness: 0.25 }));
   const casca = new T.Mesh(new T.IcosahedronGeometry(1.12, 1), new T.MeshBasicMaterial({ color: COR.claro, wireframe: true, transparent: true, opacity: 0.45 }));
   const orbita = new T.Mesh(new T.TorusGeometry(1.5, 0.02, 8, 90), new T.MeshBasicMaterial({ color: COR.azul }));
   [nucleo, casca, orbita].forEach((m) => { m.position.y = 2.2; });
@@ -289,17 +293,16 @@
 
   /* ---------- Rio de luz ---------- */
 
-  // Cada fio é um tubo com brilho que corre no sentido do fluxo. `pulso` acende um trecho, de 0 a 1.
+  // Cada fio é um tubo com brilho que corre no sentido do fluxo.
   const materialRio = (cor) => new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    uniforms: { cor: { value: new T.Color(cor) }, tempo: { value: 0 }, fase: { value: 0 }, brilho: { value: 1 }, pulso: { value: -1 } },
+    uniforms: { cor: { value: new T.Color(cor) }, tempo: { value: 0 }, fase: { value: 0 }, brilho: { value: 1 } },
     vertexShader: 'varying float u; void main(){ u = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying float u; uniform vec3 cor; uniform float tempo; uniform float fase; uniform float brilho; uniform float pulso;
+    fragmentShader: `varying float u; uniform vec3 cor; uniform float tempo; uniform float fase; uniform float brilho;
       void main(){
         float corrida = pow(0.5 + 0.5 * sin((u * 5.0 - tempo * 0.55 + fase) * 6.2831), 6.0);
-        float trecho = pulso < 0.0 ? 0.0 : exp(-pow((u - pulso) * 13.0, 2.0));
         float pontas = smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.95, u);
-        gl_FragColor = vec4(cor * (0.30 + corrida * 0.55 + trecho * 1.8) * brilho * pontas, 1.0);
+        gl_FragColor = vec4(cor * (0.30 + corrida * 0.55) * brilho * pontas, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -383,44 +386,24 @@
     }
   }
 
-  let etapa = -1;       // etapa do chat, de 0 a 3; -1 é parado
-  let desdeEtapa = 0;
-
   /* ---------- Câmera guiada pela rolagem ---------- */
 
-  // `lado` e `alto` deslocam o assunto na tela, para o texto ter o seu espaço. `luz` escurece a cena sob textos longos.
+  // `lado` e `alto` deslocam o assunto na tela, para o texto ter o seu espaço.
   const TOMADAS = {
-    abertura: { de: v(21, 9.5, 23), para: v(2.4, 1.2, 0), lado: 0.215, alto: 0.03, luz: 1 },
-    passo2: { de: v(-8.2, 3.4, 12.6), para: v(-8.6, 2, 0), lado: 0.24, alto: 0, luz: 1 },
-    passo1: { de: v(8.4, 4.3, 7.4), para: v(0, 2.1, 0), lado: 0.24, alto: 0, luz: 1 },
-    passo3: { de: v(17.4, 5.4, 8), para: v(9, 1.6, 0), lado: 0.24, alto: 0, luz: 1 },
-    demonstracao: { de: v(0, 0, 0), para: v(0, 0, 0), lado: 0, alto: 0, luz: 1 },
-    filtro: { de: v(1.6, 4.6, 13.6), para: v(-5.6, 2, 0), lado: 0.27, alto: 0, luz: 1 },
-    avaliacao: { de: v(16, 10, 20), para: v(2, 0, -2), lado: 0, alto: 0, luz: 0.2 }
+    abertura: { de: v(21, 9.5, 23), para: v(2.4, 1.2, 0), lado: 0.215, alto: 0.03 },
+    passo2: { de: v(-8.2, 3.4, 12.6), para: v(-8.6, 2, 0), lado: 0.24, alto: 0 },
+    passo1: { de: v(8.4, 4.3, 7.4), para: v(0, 2.1, 0), lado: 0.24, alto: 0 },
+    passo3: { de: v(17.4, 5.4, 8), para: v(9, 1.6, 0), lado: 0.24, alto: 0 },
+    filtro: { de: v(-0.8, 3.9, 10.4), para: v(-5.9, 2, 0), lado: 0, alto: 0 }
   };
   // Em tela estreita o assunto sobe e a câmera recua: o texto fica embaixo.
   const ESTREITA = {
     abertura: { de: v(35, 17, 15), para: v(1.6, 0.8, 0), lado: 0, alto: 0.31 },
     passo2: { de: v(-7.6, 4, 18.5), para: v(-9.2, 2, 0), lado: 0, alto: -0.2 },
     passo1: { de: v(9.5, 5.4, 12), para: v(0, 2.2, 0), lado: 0, alto: -0.2 },
-    passo3: { de: v(17, 6.4, 13), para: v(9, 1.7, 0), lado: 0, alto: -0.2 },
-    filtro: { de: v(3.5, 5.6, 15), para: v(-6, 2, 0), lado: 0, alto: 0.17 }
+    passo3: { de: v(17, 6.4, 13), para: v(9, 1.7, 0), lado: 0, alto: -0.2 }
   };
-  // No chat, a cena aparece em uma janela ao lado, e a câmera acompanha a pergunta de objeto em objeto.
-  const janela = document.querySelector('[data-janela-3d]');
-  const PARADAS = [v(-9.2, 2, 0), v(0, 2.2, 0), v(9, 1.7, 0), v(-9.2, 2, 0)];
-  function tomadaDoChat() {
-    const r = janela.getBoundingClientRect();
-    const centro = PARADAS[etapa] || v(-2.6, 2, 0);
-    const recuo = Math.max(11, (6.2 * innerWidth) / Math.max(r.width, 1) / camera.aspect / 0.69);
-    return {
-      de: centro.clone().add(v(recuo * 0.16, recuo * 0.17, recuo)), para: centro,
-      lado: (r.left + r.width / 2) / innerWidth - 0.5, alto: (r.top + r.height / 2) / innerHeight - 0.5, luz: 1
-    };
-  }
-  const tomada = (nome) => (nome === 'demonstracao'
-    ? tomadaDoChat()
-    : Object.assign({}, TOMADAS[nome], estreita() ? ESTREITA[nome] : null));
+  const tomada = (nome) => Object.assign({}, TOMADAS[nome], !naMoldura && estreita() ? ESTREITA[nome] : null);
 
   let marcos = [];
   function medir() {
@@ -431,8 +414,9 @@
   }
 
   // Cada seção segura a sua tomada; a viagem acontece quando a divisa entre duas cruza o meio da tela.
-  const alvo = { de: v(0, 0, 0), para: v(0, 0, 0), lado: 0, alto: 0, luz: 1 };
+  const alvo = { de: v(0, 0, 0), para: v(0, 0, 0), lado: 0, alto: 0 };
   function calcularAlvo() {
+    if (naMoldura) { fixarAlvo('filtro'); return; }
     if (!marcos.length) return;
     const meio = scrollY + innerHeight * 0.55;
     let i = marcos.findIndex((m) => meio < m.base);
@@ -448,22 +432,28 @@
     const s = suave(limitar(t));
     alvo.de.lerpVectors(A.de, B.de, s);
     alvo.para.lerpVectors(A.para, B.para, s);
-    ['lado', 'alto', 'luz'].forEach((k) => { alvo[k] = mistura(A[k], B[k], s); });
+    ['lado', 'alto'].forEach((k) => { alvo[k] = mistura(A[k], B[k], s); });
   }
 
-  const atual = { de: v(0, 0, 0), para: v(0, 0, 0), lado: 0, alto: 0, luz: 1 };
+  function fixarAlvo(nome) {
+    const { de, para, lado, alto } = tomada(nome);
+    alvo.de.copy(de);
+    alvo.para.copy(para);
+    Object.assign(alvo, { lado, alto });
+  }
+
+  const atual = { de: v(0, 0, 0), para: v(0, 0, 0), lado: 0, alto: 0 };
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   function moverCamera(peso) {
     atual.de.lerp(alvo.de, peso);
     atual.para.lerp(alvo.para, peso);
-    ['lado', 'alto', 'luz'].forEach((k) => { atual[k] = mistura(atual[k], alvo[k], peso); });
+    ['lado', 'alto'].forEach((k) => { atual[k] = mistura(atual[k], alvo[k], peso); });
     mouse.sx = mistura(mouse.sx, mouse.x, 0.05);
     mouse.sy = mistura(mouse.sy, mouse.y, 0.05);
     camera.position.set(atual.de.x + mouse.sx * 0.9, atual.de.y - mouse.sy * 0.5, atual.de.z);
     camera.lookAt(atual.para);
     camera.updateMatrixWorld();
-    camera.setViewOffset(innerWidth, innerHeight, -atual.lado * innerWidth, -atual.alto * innerHeight, innerWidth, innerHeight);
-    tela.style.opacity = atual.luz.toFixed(3);
+    camera.setViewOffset(largura, altura, -atual.lado * largura, -atual.alto * altura, largura, altura);
   }
 
   /* ---------- Rótulos ---------- */
@@ -473,7 +463,7 @@
   }));
   const projetado = v(0, 0, 0);
   function moverRotulos() {
-    const mostrar = !estreita() && scrollY < innerHeight * 0.45;
+    const mostrar = !naMoldura && !estreita() && scrollY < innerHeight * 0.45;
     for (const { el, ponto } of rotulos) {
       projetado.copy(ponto).project(camera);
       el.style.opacity = mostrar ? 1 : 0;
@@ -485,10 +475,12 @@
 
   let compositor = null;
   function redimensionar() {
+    largura = naMoldura ? moldura.clientWidth : innerWidth;
+    altura = naMoldura ? moldura.clientHeight : innerHeight;
     const densidade = Math.min(devicePixelRatio || 1, estreita() ? 1.5 : 1.75);
     motor.setPixelRatio(densidade);
-    motor.setSize(innerWidth, innerHeight, false);
-    camera.aspect = innerWidth / innerHeight;
+    motor.setSize(largura, altura, false);
+    camera.aspect = largura / altura;
     camera.updateProjectionMatrix();
     if (!compositor) {
       compositor = new T.EffectComposer(motor, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
@@ -497,7 +489,7 @@
       compositor.addPass(new T.OutputPass());
     }
     compositor.setPixelRatio(densidade);
-    compositor.setSize(innerWidth, innerHeight);
+    compositor.setSize(largura, altura);
     medir();
   }
 
@@ -505,23 +497,11 @@
   let pausada = false;
   let comBrilho = true;
 
-  // Onde o pulso para em cada etapa do chat: página, carteira, conta (ida) e página (volta).
-  function moverPulso(dt) {
-    desdeEtapa += dt;
-    const passo = limitar(desdeEtapa / 0.45);
-    const idaEm = [mistura(0, 0.06, passo), mistura(0.06, 0.48, suave(passo)), mistura(0.48, 0.97, suave(passo))][etapa];
-    ida.forEach((m) => { m.uniforms.pulso.value = idaEm === undefined ? -1 : idaEm; });
-    volta.forEach((m) => { m.uniforms.pulso.value = etapa === 3 ? (desdeEtapa % 1.6) / 1.4 : -1; });
-    fecho.scale.setScalar(etapa === 1 ? 1.7 : 1);
-    nucleo.material.emissiveIntensity = mistura(nucleo.material.emissiveIntensity, etapa === 2 ? 2.4 : 0.8, 0.12);
-  }
-
   function animar(dt) {
     relogio += dt;
     ida.concat(volta).forEach((m) => { m.uniforms.tempo.value = relogio; });
     matFiltro.uniforms.tempo.value = relogio;
     matFiltro.uniforms.choque.value *= Math.exp(-dt * 5);
-    moverPulso(dt);
     moverAtaques();
     pagina.position.y = 2.2 + Math.sin(relogio * 0.9) * 0.07;
     carteira.position.y = 2 + Math.sin(relogio * 0.8 + 1) * 0.08;
@@ -548,7 +528,7 @@
     soma = 0;
     if (media < 0.034) return;
     if (comBrilho) comBrilho = false;
-    else if (motor.getPixelRatio() > 1) { motor.setPixelRatio(1); motor.setSize(innerWidth, innerHeight, false); }
+    else if (motor.getPixelRatio() > 1) { motor.setPixelRatio(1); motor.setSize(largura, altura, false); }
   }
 
   let antes = 0;
@@ -558,6 +538,7 @@
     const bruto = (agora - antes) / 1000;
     antes = agora;
     const dt = Math.min(bruto, 0.05);
+    if (!visivel()) return;
     if (bruto < 0.5) vigiar(bruto);
     if (!pausada) animar(dt);
     calcularAlvo();
@@ -566,15 +547,28 @@
     desenhar();
   }
 
+  // Sob o véu branco não há o que ver, então nada é desenhado.
+  const visivel = () => naMoldura || Number(raiz.style.getPropertyValue('--claro')) < 1;
+
+  // A mesma cena serve de fundo e, na seção do filtro, de quadro dentro da moldura.
+  function mudarDeLugar(entrar) {
+    if (entrar === naMoldura) return;
+    naMoldura = entrar;
+    if (entrar) moldura.append(tela); else document.body.prepend(tela);
+    redimensionar();
+    calcularAlvo();
+    atual.de.copy(alvo.de);
+    atual.para.copy(alvo.para);
+    Object.assign(atual, { lado: alvo.lado, alto: alvo.alto });
+    if (semMovimento.matches) quadroParado();
+  }
+
   // Sem movimento: um quadro parado por seção, sem viagem de câmera.
   function quadroParado() {
+    if (!visivel()) return;
     const meio = scrollY + innerHeight * 0.55;
     const m = marcos.find((x) => meio < x.base) || marcos[marcos.length - 1];
-    if (!m) return;
-    const t = tomada(m.nome);
-    alvo.de.copy(t.de);
-    alvo.para.copy(t.para);
-    Object.assign(alvo, { lado: t.lado, alto: t.alto, luz: t.luz });
+    fixarAlvo(naMoldura || !m ? 'filtro' : m.nome);
     moverCamera(1);
     moverRotulos();
     desenhar();
@@ -594,7 +588,7 @@
   // A abertura começa um pouco mais longe e assenta: é a única entrada animada da página.
   atual.de.copy(alvo.de).multiplyScalar(semMovimento.matches ? 1 : 1.35);
   atual.para.copy(alvo.para);
-  Object.assign(atual, { lado: alvo.lado, alto: alvo.alto, luz: alvo.luz });
+  Object.assign(atual, { lado: alvo.lado, alto: alvo.alto });
   animar(0);
   ligar();
 
@@ -608,6 +602,7 @@
   document.addEventListener('visibilitychange', ligar);
   semMovimento.addEventListener('change', ligar);
   new ResizeObserver(medir).observe(document.body);
+  new IntersectionObserver(([e]) => mudarDeLugar(e.isIntersecting)).observe(moldura);
   tela.addEventListener('webglcontextlost', () => {
     cancelAnimationFrame(pedido);
     raiz.classList.remove('com-3d');
@@ -615,7 +610,6 @@
   });
 
   window.Cena = {
-    etapa(i) { etapa = i; desdeEtapa = 0; },
     pergunta(texto) { desenharPagina(texto); if (semMovimento.matches) quadroParado(); },
     filtro(ligado) { matFiltro.uniforms.forca.value = ligado ? 1.25 : 0.12; if (semMovimento.matches) quadroParado(); },
     lancar,
