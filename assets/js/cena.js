@@ -799,7 +799,8 @@
     pedido = requestAnimationFrame(quadroNovo);
     const bruto = (agora - antes) / 1000;
     antes = agora;
-    const dt = Math.min(bruto, 0.05);
+    // O voo segue o tempo real, mesmo em aparelho lento.
+    const dt = Math.min(bruto, naMoldura && lab.fase === 'voo' ? 0.5 : 0.05);
     if (!visivel()) return;
     if (bruto < 0.5) vigiar(bruto);
     if (!pausada) animar(dt);
@@ -875,6 +876,8 @@
   window.Cena = {
     preparar,
     lancar,
+    // Para quando o quadro demora demais: mostra o resultado na hora.
+    encerrar() { if (lab.fase === 'voo') concluir(); },
     // Troca de idioma, textura que chegou ou saída da tela de entrada.
     redesenhar() { redesenharTudo(); if (semMovimento.matches) quadroParado(); },
     entrar() { if (!semMovimento.matches) atual.de.copy(alvo.de).multiplyScalar(1.6); },

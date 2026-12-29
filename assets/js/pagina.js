@@ -375,7 +375,8 @@
       const r = lab.moldura.getBoundingClientRect();
       if (r.top < 64 || r.bottom > innerHeight) lab.moldura.scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: estreita.matches ? 'start' : 'center' });
       // O limite de tempo cobre uma cena que pare no meio do voo.
-      await Promise.race([window.Cena.lancar(texto, { barrado: !passou, comPadroes, hostil }), new Promise((r2) => setTimeout(r2, 9000))]);
+      await Promise.race([window.Cena.lancar(texto, { barrado: !passou, comPadroes, hostil }), new Promise((r2) => setTimeout(r2, 6000))]);
+      if (window.Cena) window.Cena.encerrar();
     }
     voando = false;
     lab.disparar.removeAttribute('aria-disabled');
