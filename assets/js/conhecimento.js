@@ -53,8 +53,8 @@
       id: 'lux',
       termos: { 'lux': 6, 'lingua*': 3, 'indigen*': 6, 'guarani': 6, 'kaingang': 6, 'nheengatu': 6, 'idioma*': 3, 'localiz*': 4, 'linux': 4, 'sistema operacional': 4, 'language*': 3, 'operating system': 4 },
       texto: {
-        pt: 'O Lux é um sistema operacional brasileiro desenvolvido no IPT em parceria com a Lenovo, com as línguas indígenas nheengatu, kaingang e guarani. Cezar trabalhou em C++ e Qt, no kernel Linux, no empacotamento e na biblioteca de componentes.',
-        en: "Lux is a Brazilian operating system developed at IPT in partnership with Lenovo, with the Indigenous languages Nheengatu, Kaingang and Guarani. Cezar worked in C++ and Qt, on the Linux kernel, on packaging and on the component library."
+        pt: 'O Lux é um sistema operacional brasileiro desenvolvido no IPT/FIPT em parceria com a Lenovo, com as línguas indígenas nheengatu, kaingang e guarani. Cezar trabalhou em C++ e Qt, no kernel Linux, no empacotamento e na biblioteca de componentes.',
+        en: "Lux is a Brazilian operating system developed at IPT/FIPT in partnership with Lenovo, with the Indigenous languages Nheengatu, Kaingang and Guarani. Cezar worked in C++ and Qt, on the Linux kernel, on packaging and on the component library."
       },
       fonte: PORTFOLIO
     },
