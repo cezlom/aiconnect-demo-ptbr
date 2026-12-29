@@ -10,7 +10,7 @@ Demo em português do Brasil do [AI Connect](https://github.com/tensorpass/aicon
 
 - **Fluxo em três passos:** o visitante conecta a conta, pergunta no site e a conta dele responde.
 - **Dois idiomas:** a página começa em inglês, com escolha de idioma na entrada e troca no topo. O chat responde na língua da pergunta. `?lang=en` e `?lang=pt` abrem direto no idioma.
-- **Cena 3D do fluxo:** página, filtro, carteira e conta de IA sobre uma placa de circuito. A câmera acompanha a rolagem e segue a pergunta feita no chat.
+- **Cena 3D do fluxo:** página, filtro, carteira e conta de IA sobre uma placa de circuito. A câmera acompanha a rolagem. Depois do terceiro passo, a cena se dissolve em um fundo branco para a leitura e o teste.
 - **Chat demonstrativo:** imita conexão, aprovação, consulta aos dados e resposta. É simulado e está marcado como tal.
 - **Filtro contra injeção de prompt em pt-BR:** o filtro do SDK 0.1.29 não lê português. A demo traz padrões prontos para o campo `questionPatterns` e mostra 12 ataques sendo barrados, ou não, na cena.
 - **Avaliação ao vivo:** cinco casos de teste no formato do [olimach-agent-evals](https://github.com/cezlom/olimach-agent-evals). Um botão roda uma versão com defeitos de propósito, para mostrar os testes reprovando.

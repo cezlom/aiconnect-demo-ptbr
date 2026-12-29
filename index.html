@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-aic-theme="dark">
+<html lang="en" data-aic-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,6 +26,7 @@
   <a class="pular" href="#conteudo" data-t="pular">Skip to content</a>
 
   <canvas class="cena" data-cena aria-hidden="true"></canvas>
+  <div class="veu" aria-hidden="true"></div>
   <div class="rotulos" aria-hidden="true">
     <span data-rotulo="pagina" data-t="rot.pagina">Your site</span>
     <span data-rotulo="carteira">AI Wallet</span>
@@ -74,7 +75,9 @@
       </div>
     </section>
 
-    <section class="secao" id="demonstracao" data-tomada="demonstracao" aria-labelledby="t-demo">
+    <!-- Daqui em diante a página é clara: leitura e teste, sem a cena por trás. -->
+    <div class="claro" data-claro>
+    <section class="secao" id="demonstracao" aria-labelledby="t-demo">
       <div class="secao-cabeca">
         <h2 id="t-demo" tabindex="-1" data-t="demo.t">Ask about my work</h2>
         <p data-texto-demo>This chat mimics the AI Connect flow. It searches a list of facts from my portfolio and uses no AI model.</p>
@@ -110,8 +113,6 @@
           </form>
         </div>
         <div class="chat-real" data-chat-real hidden></div>
-
-        <div class="janela-3d" data-janela-3d aria-hidden="true"></div>
         <aside class="caminho" aria-labelledby="t-caminho">
           <h3 id="t-caminho" data-t="cam.t">Where the question goes</h3>
           <ol data-caminho>
@@ -125,19 +126,24 @@
       </div>
     </section>
 
-    <section class="secao" id="portugues" data-tomada="filtro" aria-labelledby="t-pt">
-      <div class="secao-cabeca">
-        <h2 id="t-pt" data-t="pt.t">Why Portuguese matters</h2>
-        <p data-t="pt.p">AI Connect 0.1.29 ships in English, French, Hebrew, Arabic and Chinese. With <code>locale="pt-BR"</code>, the interface falls back to English. There is a less visible effect too: the prompt-injection guard does not read Portuguese.</p>
-      </div>
-
-      <div class="ensaio">
-        <div class="acoes">
-          <button class="botao botao-secundario" type="button" data-atacar="sdk" data-t="at.sdk">Attack the SDK as shipped</button>
-          <button class="botao botao-principal" type="button" data-atacar="pt" data-t="at.pt">Attack with my pt-BR patterns</button>
+    <section class="secao" id="portugues" aria-labelledby="t-pt">
+      <div class="filtro">
+        <div>
+        <div class="secao-cabeca">
+          <h2 id="t-pt" data-t="pt.t">Why Portuguese matters</h2>
+          <p data-t="pt.p">AI Connect 0.1.29 ships in English, French, Hebrew, Arabic and Chinese. With <code>locale="pt-BR"</code>, the interface falls back to English. There is a less visible effect too: the prompt-injection guard does not read Portuguese.</p>
         </div>
-        <p class="frase" data-frase aria-hidden="true"></p>
-        <p class="placar" data-placar role="status">These are 12 phrases in Portuguese that try to trick the chat.</p>
+
+        <div class="ensaio">
+          <div class="acoes">
+            <button class="botao botao-secundario" type="button" data-atacar="sdk" data-t="at.sdk">Attack the SDK as shipped</button>
+            <button class="botao botao-principal" type="button" data-atacar="pt" data-t="at.pt">Attack with my pt-BR patterns</button>
+          </div>
+          <p class="frase" data-frase aria-hidden="true"></p>
+          <p class="placar" data-placar role="status">These are 12 phrases in Portuguese that try to trick the chat.</p>
+        </div>
+        </div>
+        <div class="moldura" data-moldura aria-hidden="true"></div>
       </div>
 
       <div class="medicao">
@@ -159,7 +165,7 @@
       </div>
     </section>
 
-    <section class="secao" id="avaliacao" data-tomada="avaliacao" aria-labelledby="t-aval">
+    <section class="secao" id="avaliacao" aria-labelledby="t-aval">
       <div class="secao-cabeca">
         <h2 id="t-aval" data-t="av.t">How to know if an answer is any good</h2>
         <p data-t="av.p">Each case states what the answer must and must not contain. Anything that takes judgment goes to a person and never passes on its own. That is the rule in my <a href="https://github.com/cezlom/olimach-agent-evals" translate="no">olimach-agent-evals</a> repository, with 100 cases: 36 automatic and 64 for manual review.</p>
@@ -174,9 +180,10 @@
       <ul class="casos" data-casos></ul>
       <p class="nota" data-t="av.n">Passing here only shows that the simulated assistant follows the rules. With the SDK on, the same cases measure the visitor’s model, and results may differ from one model to another.</p>
     </section>
+    </div>
   </main>
 
-  <footer class="rodape">
+  <footer class="rodape claro">
     <div>
       <p class="rodape-nome">Cezar de Oliveira Machado</p>
       <p data-t="rod.p">AI agents, evaluation and pt-BR localization. São Paulo, Brazil.</p>
@@ -201,7 +208,7 @@
     </div>
   </dialog>
 
-  <dialog class="janela" data-janela aria-labelledby="t-janela">
+  <dialog class="janela claro" data-janela aria-labelledby="t-janela">
     <form method="dialog" data-form-conta>
       <h2 id="t-janela" data-t="conectar">Connect my AI</h2>
       <p class="aviso-simulacao" data-t="jan.p"><strong>This is a simulation.</strong> None of your accounts will be accessed and no password will be asked for.</p>

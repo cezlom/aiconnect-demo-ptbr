@@ -14,11 +14,22 @@ Cinco elementos formam a assinatura. Cada um tem uma função e aparece só onde
 | Rio de luz laranja | A pergunta indo para a conta do visitante | Abertura e etapas já percorridas |
 | Fluxo azul elétrico | A resposta voltando | Abertura, borda da resposta e etapa final |
 
-Regra de contenção: uma cena, um rio. Todo objeto representa algo do fluxo; nenhum está ali só de enfeite. Nas seções de leitura longa a cena escurece e o texto ganha painel próprio.
+Regra de contenção: uma cena, um rio. Todo objeto representa algo do fluxo; nenhum está ali só de enfeite.
+
+### Escuro para contar, claro para ler
+
+A página tem duas metades:
+
+| Parte | Fundo | Papel |
+| --- | --- | --- |
+| Entrada, abertura e três passos | Azul-marinho, com a cena 3D | Contar a ideia |
+| Chat, português, avaliação e rodapé | Branco, sem nada atrás | Ler e testar |
+
+A passagem acontece depois do passo 3: um véu branco cobre a cena conforme a rolagem, e volta a abrir para quem sobe. Na parte clara, o 3D só aparece dentro da moldura do teste de ataques.
 
 ### Cores
 
-Os valores ficam em `:root`, em `assets/css/estilo.css`. Use sempre a variável.
+Os valores escuros ficam em `:root` e os claros em `.claro`, em `assets/css/estilo.css`. Os nomes são os mesmos, então um componente serve às duas partes. Use sempre a variável. A tabela mostra os valores do tema escuro.
 
 | Variável | Valor | Uso |
 | --- | --- | --- |
@@ -55,7 +66,8 @@ Linhas de texto com até 72 caracteres. Títulos em caixa de frase, sem rótulo 
 
 ## Cena 3D
 
-- Texto nunca fica sobre objeto claro: o assunto é deslocado para o lado ou o texto recebe painel.
+- Texto nunca disputa com a cena: o assunto é deslocado para o lado, o texto recebe um fundo escuro, ou a cena sai.
+- Poucas trilhas e poucos componentes na placa. O olho deve ir para o fluxo.
 - Laranja é só ida, azul é só volta, vermelho é só ataque.
 - Materiais foscos em azul-marinho. Só o fluxo e o núcleo da conta brilham.
 - O `canvas` é decorativo (`aria-hidden`). Tudo que ele mostra também está em texto.
@@ -99,8 +111,8 @@ A cena é o único movimento contínuo, e o botão "Pausar animação" para tudo
 
 | Ação | O que a cena faz |
 | --- | --- |
-| Rolar | A câmera vai até o objeto da seção |
-| Perguntar no chat | A câmera segue a pergunta, e a frase aparece na página em 3D |
+| Rolar pelos passos | A câmera vai até o objeto de cada um |
+| Rolar depois do passo 3 | A cena se dissolve no branco |
 | Atacar o filtro | Cada uma das 12 frases vira um projétil, barrado ou não |
 
 Com `prefers-reduced-motion`, há um quadro parado por seção e a resposta aparece inteira. Sem WebGL, a página usa o rio em SVG.
