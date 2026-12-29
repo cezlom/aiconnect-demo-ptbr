@@ -99,3 +99,10 @@
   .pausar .globo { width: 26px; height: 26px; }
   .com-3d .ensaio { scroll-margin-top: 4.5rem; }
 }
+
+/* Em janela baixa, o chat inteiro cabe abaixo do cabeçalho fixo. */
+.com-3d .chat, .com-3d .chat-real { scroll-margin-top: 84px; }
+@media (min-width: 900px) { .com-3d .chat { height: min(640px, calc(100svh - 108px)); min-height: 400px; } }
+
+/* A página não rola por trás da tela de entrada. */
+html:has(.entrada[open]) { overflow: hidden; }
