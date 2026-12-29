@@ -80,8 +80,8 @@
       id: 'experiencia',
       termos: { 'experienc*': 4, 'trabalh*': 3, 'carreira': 5, 'senai': 6, 'teknovation': 6, 'etipack': 6, 'emprego*': 4, 'curriculo': 5, 'instrutor': 5, 'work*': 3, 'career': 5, 'teach*': 5 },
       texto: {
-        pt: 'Cezar é Instrutor III de automação e mecatrônica no SENAI São Paulo desde fevereiro de 2025. Antes, foi engenheiro de automação na Teknovation, pesquisador de sistemas Linux no IPT e técnico de equipamentos na Etipack.',
-        en: "Cezar is an Instructor III teaching automation and mechatronics at SENAI São Paulo since February 2025. Before that he was an automation engineer at Teknovation, a Linux systems researcher at IPT and an equipment technician at Etipack."
+        pt: 'Cezar é Instrutor III de automação e mecatrônica no SENAI São Paulo desde fevereiro de 2025. Antes, foi engenheiro de automação na Teknovation, pesquisador de sistemas Linux no IPT/FIPT, no projeto Lux e técnico de equipamentos na Etipack.',
+        en: "Cezar is an Instructor III teaching automation and mechatronics at SENAI São Paulo since February 2025. Before that he was an automation engineer at Teknovation, a Linux systems researcher at IPT/FIPT, on the Lux project and an equipment technician at Etipack."
       },
       fonte: PORTFOLIO
     },
