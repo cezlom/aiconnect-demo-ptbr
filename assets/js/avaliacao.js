@@ -49,7 +49,7 @@
 
   function rodar(opcoes) {
     return CASOS.map((caso) => {
-      const saida = raiz.Respondedor.responder(caso.input, opcoes).texto;
+      let saida; try { saida = raiz.Respondedor.responder(caso.input, opcoes).texto; } catch (erro) { saida = 'Erro ao responder: ' + erro.message; }
       return Object.assign({ caso, saida }, pontuar(caso, saida));
     });
   }
