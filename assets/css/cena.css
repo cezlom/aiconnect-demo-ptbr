@@ -61,7 +61,7 @@
   .com-veu.com-3d .passos li:last-child { background: none; }
   .com-veu.com-3d .passos li:last-child::after { content: ''; position: absolute; inset: -9svh 0; z-index: -1; background: radial-gradient(ellipse 40% 55% at 12% 50%, rgb(5 12 28 / .95), rgb(5 12 28 / .75) 50%, transparent); opacity: calc(1 - var(--claro, 0) * 1.8); }
   /* Em janela baixa, o chat inteiro cabe abaixo do cabeçalho fixo. */
-  .chat { height: min(640px, calc(100svh - 108px)); min-height: 400px; }
+  .chat { height: min(680px, calc(100svh - 108px)); min-height: 400px; }
   .com-3d .filtro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem 3.5rem; align-items: center; }
   .com-3d .filtro .secao-cabeca { margin-bottom: 0; }
 }
