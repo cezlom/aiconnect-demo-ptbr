@@ -314,6 +314,39 @@ main .claro { background: linear-gradient(#050c1c, #fff 30vh); padding-top: 24vh
 
 /* ---------- Português ---------- */
 
+.lab { display: grid; gap: 1.25rem; margin-bottom: 2.5rem; }
+.lab[hidden], .lab [hidden], .porta[hidden] { display: none; }
+.lab-escolha { min-width: 0; padding: 0; border: 0; }
+.lab-escolha legend, .lab-livre > label:first-child { padding: 0; margin-bottom: .6rem; font-weight: 700; }
+.lab-opcoes { display: grid; gap: .5rem; }
+.lab-opcao { display: flex; align-items: center; gap: .7rem; min-height: 48px; padding: .5rem 1rem; border: 1.5px solid var(--borda-campo); border-radius: 12px; background: #fff; line-height: 1.35; cursor: pointer; }
+.lab-opcao:hover { border-color: #0b5cb5; }
+.lab-opcao:has(:checked) { border-color: #b3261e; background: #fdf0ee; font-weight: 600; }
+.lab-opcao:has(:focus-visible) { outline: 3px solid var(--azul-claro); outline-offset: 2px; }
+.lab-opcao input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #b3261e; outline: 0; }
+.lab-escolha:disabled .lab-opcao { cursor: default; }
+.lab-escolha:disabled .lab-opcao:not(:has(:checked)) { display: none; }
+.lab-acao { min-width: 0; }
+.lab-acao > .botao { width: 100%; }
+.lab-acao [aria-disabled='true'] { background: #e3e9f3; color: #46587a; cursor: default; }
+.lab-status { min-height: 3.2em; margin-top: .9rem; outline: 0; }
+.lab-escolha[hidden] ~ .lab-acao .lab-status { min-height: 0; margin-top: 0; font-weight: 600; }
+.rodadas { list-style: none; margin-top: .75rem; border-top: 1px solid var(--linha); }
+.rodadas li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--linha); line-height: 1.4; }
+.rodadas strong { display: block; font-weight: 600; }
+.rodadas div span { color: var(--suave); font-size: .98rem; overflow-wrap: anywhere; }
+.rodadas b { flex: none; padding: .15rem .7rem; border-radius: 8px; font-size: .95rem; }
+.rodadas .espera { color: var(--suave); }
+.rodadas .barrou b { background: #dff3e6; color: #0f5a33; }
+.rodadas .passou b { background: #fbe1de; color: #98201a; }
+.lab-livre { display: grid; gap: .8rem; margin-top: 1.5rem; }
+.lab-livre > label:first-child { margin: 0; }
+.lab-livre input[type='text'] { width: 100%; min-height: 50px; padding: .6rem 1rem; border: 1px solid var(--borda-campo); border-radius: 12px; background: #fff; color: var(--texto); font: 400 1.0625rem/1.4 var(--fonte); }
+.lab-chave { display: flex; align-items: center; gap: .7rem; min-height: 48px; cursor: pointer; }
+.lab-chave input { width: 22px; height: 22px; margin: 0; accent-color: #15803f; }
+.porta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; padding: 1rem 1.25rem; border-radius: 14px; background: #eaf0f9; }
+.porta p { font-weight: 600; }
+
 .medicao table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .medicao caption { padding-bottom: .75rem; color: var(--suave); text-align: left; }
 .medicao th, .medicao td { padding: .95rem 1rem .95rem 0; border-top: 1px solid var(--linha); text-align: left; vertical-align: baseline; }

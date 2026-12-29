@@ -41,15 +41,16 @@
 
 /* ---------- Ataques ao filtro: a cena volta, contida em uma moldura ---------- */
 
-.filtro { margin-bottom: 2.5rem; }
-.ensaio { margin-top: 1.5rem; }
-.frase { min-height: 3.2em; margin-top: 1rem; font-size: 1.125rem; }
-.frase[data-resultado='passou'] { color: var(--laranja-claro); }
-.frase[data-resultado='barrada'] { color: var(--azul-claro); }
-.frase:empty { min-height: 0; }
-.placar { margin-top: .5rem; font-weight: 700; }
-.com-3d .moldura { display: block; position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--raio); background: #050c1c; }
+.com-3d .moldura { display: block; position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 20px; background: #050c1c; scroll-margin-top: 4.5rem; box-shadow: 0 18px 40px -22px rgb(10 23 48 / .55); }
 .com-3d .moldura .cena { position: absolute; z-index: 0; }
+.moldura span { position: absolute; z-index: 1; border-radius: 8px; color: #fff; font-weight: 700; }
+.moldura-filtro { left: .8rem; top: .8rem; padding: .2rem .65rem; background: rgb(5 12 28 / .85); border: 1px solid #46618f; font-size: .92rem; }
+.moldura-filtro.reforcado { border-color: #6fe0a6; }
+.moldura-veredito { right: .8rem; bottom: .8rem; padding: .35rem .9rem; font-size: 1.2rem; opacity: 0; transform: translateY(6px); }
+.moldura-veredito.visivel { opacity: 1; transform: none; transition: opacity .2s, transform .2s; }
+.moldura-veredito.bom { background: #15803f; }
+.moldura-veredito.ruim { background: #b3261e; }
+.moldura-veredito.neutro { background: #46587a; }
 
 @media (min-width: 900px) {
   .com-3d h1 { max-width: 11ch; font-size: clamp(3rem, 1.2rem + 4.3vw, 5.4rem); }
@@ -62,8 +63,8 @@
   .com-veu.com-3d .passos li:last-child::after { content: ''; position: absolute; inset: -9svh 0; z-index: -1; background: radial-gradient(ellipse 40% 55% at 12% 50%, rgb(5 12 28 / .95), rgb(5 12 28 / .75) 50%, transparent); opacity: calc(1 - var(--claro, 0) * 1.8); }
   /* Em janela baixa, o chat inteiro cabe abaixo do cabeçalho fixo. */
   .chat { height: min(680px, calc(100svh - 108px)); min-height: 400px; }
-  .com-3d .filtro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem 3.5rem; align-items: center; }
-  .com-3d .filtro .secao-cabeca { margin-bottom: 0; }
+  .com-3d .lab { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto 1fr; column-gap: 3rem; }
+  .com-3d .lab .moldura { grid-area: 1 / 2 / 3 / 3; align-self: start; position: sticky; top: 92px; }
 }
 
 /* Celular: a cena ocupa a parte de cima e o texto dos passos vem embaixo, com fundo próprio. */
@@ -77,8 +78,6 @@
   .com-3d .abertura-texto { justify-content: flex-start; padding-top: .5rem; padding-bottom: 42svh; }
   .com-3d .passos li { align-items: flex-end; padding-bottom: 14svh; }
   .com-3d .passo { width: 100%; padding: 1.25rem; border-radius: var(--raio); background: rgb(8 19 41 / .9); }
-  .ensaio { scroll-margin-top: 4.5rem; }
-  .com-3d .moldura { margin-top: 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) { .com-3d .pausar { display: none; } }
