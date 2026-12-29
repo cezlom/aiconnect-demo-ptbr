@@ -10,11 +10,12 @@
   const DEMO = { nome: { pt: 'Código desta demo', en: 'Code of this demo' }, url: 'https://github.com/cezlom/aiconnect-demo-ptbr' };
 
   // `textoSdk` troca o texto que só vale para a demonstração quando o SDK real está ligado.
-  // `termos`: palavra (ou começo de palavra, com *) e peso. Já sem acento, como a busca lê, em português e inglês.
+  // `termos`: palavra (ou começo de palavra, com *) e peso. Um termo não pode começar com outro do mesmo fato,
+  // senão a palavra conta duas vezes. Já sem acento, como a busca lê, em português e inglês.
   const FATOS = [
     {
       id: 'encaixe',
-      termos: { 'resum*': 4, 'encaix*': 5, 'portfolio': 2, 'vaga': 2, 'perfil': 3, 'contrat*': 4, 'summar*': 4, 'fit*': 5, 'hire*': 4, 'profile': 3, 'resume': 4, 'job': 3 },
+      termos: { 'resum*': 4, 'encaix*': 5, 'portfolio': 2, 'vaga': 2, 'perfil': 3, 'contrat*': 4, 'summar*': 4, 'fit*': 5, 'hire*': 4, 'profile': 3, 'job': 3 },
       texto: {
         pt: 'Cezar é engenheiro de controle e automação e mestre em Computação Aplicada pelo IPT. A experiência com agentes se encaixa em três pontos: agentes com LLM, RAG e servidores MCP próprios na Olimach; avaliação com 100 casos de teste públicos; e trabalho com idiomas pouco atendidos por software, no sistema operacional Lux.',
         en: "Cezar is a control and automation engineer with an M.Sc. in Applied Computing from IPT. His agent experience fits in three places: LLM agents with RAG and his own MCP servers at Olimach; evaluation with 100 public test cases; and work with languages software rarely serves, on the Lux operating system."
@@ -23,7 +24,7 @@
     },
     {
       id: 'agentes',
-      termos: { 'agente*': 4, 'olimach': 4, 'olimaqui': 4, 'rag': 4, 'mcp': 3, 'llm*': 3, 'constr*': 1, 'agent*': 4, 'build*': 2 },
+      termos: { 'olimach': 4, 'olimaqui': 4, 'rag': 4, 'mcp': 3, 'llm*': 3, 'constr*': 1, 'agent*': 4, 'build*': 2 },
       texto: {
         pt: 'Na Olimach, Cezar constrói agentes de IA para empresas e indústria, com LLM, RAG e servidores MCP próprios. Eles cuidam de tarefas reais, como responder mensagens diretas e conferir roteiros de vídeo contra as regras da marca.',
         en: "At Olimach, Cezar builds AI agents for companies and industry, with LLMs, RAG and his own MCP servers. They handle real work, such as answering direct messages and checking video scripts against the brand’s rules."
@@ -32,7 +33,7 @@
     },
     {
       id: 'avaliacao',
-      termos: { 'avali*': 5, 'eval*': 5, 'teste*': 4, 'caso*': 3, 'qualidade': 4, 'med*': 2, 'regra*': 3, 'evaluat*': 5, 'test*': 4, 'case*': 3, 'quality': 4, 'measur*': 3, 'rule*': 3 },
+      termos: { 'avali*': 5, 'eval*': 5, 'caso*': 3, 'qualidade': 4, 'med*': 2, 'regra*': 3, 'test*': 5, 'case*': 3, 'quality': 4, 'measur*': 3, 'rule*': 3 },
       texto: {
         pt: 'O repositório olimach-agent-evals tem 100 casos de teste tirados de regras reais de produção. Um script confere 36 automaticamente e separa 64 para revisão manual. Ainda não há rodada publicada, então não há taxa de acerto para citar.',
         en: "The olimach-agent-evals repository has 100 test cases drawn from real production rules. A script checks 36 automatically and sets 64 aside for manual review. No run has been published yet, so there is no pass rate to quote."
@@ -50,7 +51,7 @@
     },
     {
       id: 'lux',
-      termos: { 'lux': 6, 'lingua*': 3, 'indigen*': 6, 'guarani': 6, 'kaingang': 6, 'nheengatu': 6, 'idioma*': 3, 'localiz*': 4, 'linux': 4, 'sistema operacional': 4, 'language*': 3, 'indigenous': 6, 'operating system': 4 },
+      termos: { 'lux': 6, 'lingua*': 3, 'indigen*': 6, 'guarani': 6, 'kaingang': 6, 'nheengatu': 6, 'idioma*': 3, 'localiz*': 4, 'linux': 4, 'sistema operacional': 4, 'language*': 3, 'operating system': 4 },
       texto: {
         pt: 'O Lux é um sistema operacional brasileiro desenvolvido no IPT em parceria com a Lenovo, com as línguas indígenas nheengatu, kaingang e guarani. Cezar trabalhou em C++ e Qt, no kernel Linux, no empacotamento e na biblioteca de componentes.',
         en: "Lux is a Brazilian operating system developed at IPT in partnership with Lenovo, with the Indigenous languages Nheengatu, Kaingang and Guarani. Cezar worked in C++ and Qt, on the Linux kernel, on packaging and on the component library."
@@ -86,7 +87,7 @@
     },
     {
       id: 'tecnologias',
-      termos: { 'tecnolog*': 5, 'linguagen*': 5, 'linguagem': 4, 'python': 5, 'c++': 5, 'stack': 5, 'ferramenta*': 4, 'program*': 3, 'clp': 5, 'habilidade*': 4, 'docker': 5, 'technolog*': 5, 'programming': 5, 'tool*': 4, 'skill*': 4, 'plc*': 5 },
+      termos: { 'tecnolog*': 5, 'linguagen*': 5, 'linguagem': 4, 'python': 5, 'c++': 5, 'stack': 5, 'ferramenta*': 4, 'program*': 5, 'clp': 5, 'habilidade*': 4, 'docker': 5, 'technolog*': 5, 'tool*': 4, 'skill*': 4, 'plc*': 5 },
       texto: {
         pt: 'As principais são Python, C++, Qt, Bash, Docker e Linux. Em IA: agentes, RAG, MCP e scikit-learn. Na indústria: CLP e IHM com Siemens TIA Portal, visão computacional, MQTT e AWS IoT.',
         en: "Mainly Python, C++, Qt, Bash, Docker and Linux. In AI: agents, RAG, MCP and scikit-learn. In industry: PLCs and HMIs with Siemens TIA Portal, computer vision, MQTT and AWS IoT."
@@ -144,7 +145,7 @@
     },
     {
       id: 'demo',
-      termos: { 'voce e': 3, 'de verdade': 5, 'simula*': 6, 'demonstrac*': 5, 'demo': 5, 'robo': 3, 'voce usa': 4, 'e real': 5, 'are you': 3, 'real': 3, 'simulat*': 6 },
+      termos: { 'voce e': 3, 'de verdade': 5, 'simula*': 6, 'demonstrac*': 5, 'demo': 5, 'robo': 3, 'voce usa': 4, 'e real': 5, 'are you': 3, 'real': 3 },
       texto: {
         pt: 'Não sou uma IA ligada de verdade. Sou uma demonstração: procuro em uma lista curta de fatos e devolvo o texto pronto. O chat real entra quando o domínio tiver a site key da TensorPass.',
         en: "I am not a live AI. I am a demo: I search a short list of facts and return the text as written. The real chat starts once the domain has a TensorPass site key."
